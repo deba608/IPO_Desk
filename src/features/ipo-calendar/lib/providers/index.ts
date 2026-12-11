@@ -79,7 +79,7 @@ function mapRegistrar(r: string): Registrar {
   return "kfintech";
 }
 
-async function persistToDb(ipos: CalendarIPO[], source: DataSource): Promise<void> {
+async function persistToDb(ipos: CalendarIPO[], source: DataSource, credit?: ProviderCredit): Promise<void> {
   if (!checkDbAvailability() || source === "sample") return;
   try {
     const prisma = await getPrisma();
@@ -138,12 +138,12 @@ async function persistToDb(ipos: CalendarIPO[], source: DataSource): Promise<voi
           latest?.date.toISOString().slice(0, 10) === today;
         if (!latest || !sameDay) {
           await prisma.gmpSnapshot.create({
-            data: { ipoId: dbIpo.id, gmp: ipo.gmp, source: "investorgain" },
+            data: { ipoId: dbIpo.id, gmp: ipo.gmp, source: credit?.name === "IPO Guru" ? "ipoguru" : "investorgain" },
           });
         } else if (latest.gmp !== ipo.gmp) {
           await prisma.gmpSnapshot.update({
             where: { id: latest.id },
-            data: { gmp: ipo.gmp, source: "investorgain" },
+            data: { gmp: ipo.gmp, source: credit?.name === "IPO Guru" ? "ipoguru" : "investorgain" },
           });
         }
       }
@@ -162,7 +162,7 @@ export async function loadCatalogue(forceRefresh = false): Promise<CatalogueResu
   for (const provider of liveProviders()) {
     try {
       const ipos = await provider.fetchCatalogue();
-      if (ipos.length === 0) continue;
+      if (ipos.length === 0 && provider.credit?.name !== "IPO Guru") continue;
       const result: CatalogueResult = {
         ipos,
         source: provider.source,
@@ -171,7 +171,7 @@ export async function loadCatalogue(forceRefresh = false): Promise<CatalogueResu
       setCache(result);
       // Awaited: on serverless the function can freeze right after the
       // response, silently dropping fire-and-forget GMP snapshot writes.
-      await persistToDb(ipos, provider.source);
+      await persistToDb(ipos, provider.source, provider.credit);
       return result;
     } catch (err) {
       console.error("[calendar] live provider failed, trying next source:", err);

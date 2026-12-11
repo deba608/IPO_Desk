@@ -202,3 +202,11 @@ describe("normalize", () => {
     expect(normalize({ name: "Open Only", open_date: "2026-07-16" })).toBeNull();
   });
 });
+
+
+describe("IPO Guru v2", () => {
+  it("uses parsed prices and preserves a zero GMP string", () => {
+    const ipo = normalize({ name: "Example", type: "Mainboard", open_date: "2026-12-10", close_date: "2026-12-12", price_band: "ignored", price_min: 140, price_max: 148, lot_size: 101, gmp: { price: "0", percentage: "0", updated_at: "2026-12-11T09:00:00Z" } });
+    expect(ipo).toMatchObject({ priceBand: { min: 140, max: 148 }, lotSize: 101, gmp: 0, gmpPercent: 0, gmpUpdatedAt: "2026-12-11T09:00:00Z" });
+  });
+});

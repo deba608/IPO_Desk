@@ -165,7 +165,9 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
           icon={IndianRupee}
           label="Price Band"
           value={
-            ipo.priceBand.min === ipo.priceBand.max
+            ipo.priceBand.max <= 0
+              ? "TBA"
+              : ipo.priceBand.min === ipo.priceBand.max
               ? `₹${ipo.priceBand.max}`
               : `₹${ipo.priceBand.min}–${ipo.priceBand.max}`
           }
@@ -288,6 +290,7 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
                 </span>
               )}
             </p>
+            {ipo.gmpUpdatedAt && <p className="text-[10px] text-muted-foreground">As of {new Date(ipo.gmpUpdatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>}
           </div>
         ) : null}
       </div>

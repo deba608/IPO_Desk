@@ -155,6 +155,7 @@ export function IPOCalendarListRow({ ipo }: { ipo: CalendarIPOWithStatus }) {
             </span>
           )}
         </span>
+        {ipo.gmpUpdatedAt && <span className="text-[10px] text-muted-foreground">As of {new Date(ipo.gmpUpdatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</span>}
         {ipo.gmpMin !== undefined && ipo.gmpMax !== undefined && (
           <span className="text-[10px] font-normal text-muted-foreground">
             ₹{ipo.gmpMin}–{ipo.gmpMax}

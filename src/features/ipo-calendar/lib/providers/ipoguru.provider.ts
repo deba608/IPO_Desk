@@ -15,9 +15,9 @@ import {
 } from "@/types/calendar.types";
 import { RegistrarName } from "@/types/ipo.types";
 import { CalendarProvider } from "./types";
-import { fetchWithTimeout } from "./fetch-utils";
 
-const BASE_URL = "https://www.ipoguru.in/api/v1";
+
+const BASE_URL = "https://www.ipoguru.in/api/v2";
 
 interface RawGmp {
   price?: number | string;
@@ -41,6 +41,8 @@ interface RawIpo {
   listing_date?: string;
   listing_price?: number | string;
   price_band?: string;
+  price_min?: number | null;
+  price_max?: number | null;
   lot_size?: number | string;
   issue_size?: string | number;
   listing_on?: string;
@@ -66,8 +68,8 @@ export function toNumber(v: unknown): number {
 
 export function toOptionalNumber(v: unknown): number | undefined {
   if (v === undefined || v === null || v === "") return undefined;
-  const n = toNumber(v);
-  return n === 0 && typeof v !== "number" ? undefined : n;
+  if (typeof v === "string" && !/[0-9]/.test(v)) return undefined;
+  return toNumber(v);
 }
 
 /** "₹440 - ₹463" / "440-463" / "118" → { min, max }. */
@@ -187,7 +189,9 @@ export function normalize(raw: RawIpo): CalendarIPO | null {
     registrar: parseRegistrar(raw.registrar),
     leadManagers: [], // not provided by this API
     issueSizeCr: toNumber(raw.issue_size),
-    priceBand: parsePriceBand(raw.price_band),
+    priceBand: raw.price_min != null && raw.price_max != null
+      ? { min: raw.price_min, max: raw.price_max }
+      : parsePriceBand(raw.price_band),
     lotSize: toNumber(raw.lot_size),
     openDate,
     closeDate,
@@ -196,29 +200,57 @@ export function normalize(raw: RawIpo): CalendarIPO | null {
     exchanges: parseExchanges(raw.listing_on),
     gmp: toOptionalNumber(raw.gmp?.price),
     gmpUpdatedAt: raw.gmp?.updated_at,
+    gmpPercent: toOptionalNumber(raw.gmp?.percentage),
     subscription: normalizeSubscription(raw.subscription),
     listingPrice: toOptionalNumber(raw.listing_price),
   };
 }
+
+// Three hours keeps regular polling below the Free plan's 10 calls/day.
+// Next's data cache shares successful responses where the deployment supports it;
+// the in-process cache also coalesces requests and backs off after failures.
+const CACHE_MS = 3 * 60 * 60 * 1000;
+const state = globalThis as typeof globalThis & {
+  __ipoGuruCache?: { key: string; at: number; data?: CalendarIPO[]; pending?: Promise<CalendarIPO[]>; error?: string };
+};
 
 export function createIpoGuruProvider(apiKey: string): CalendarProvider {
   return {
     source: "live",
     credit: { name: "IPO Guru", url: "https://www.ipoguru.in/" },
     async fetchCatalogue(): Promise<CalendarIPO[]> {
-      const res = await fetchWithTimeout(`${BASE_URL}/ipos`, {
-        headers: { "X-API-KEY": apiKey, Accept: "application/json" },
-        // Caching is handled by the provider registry; always get fresh here.
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        throw new Error(`IPO Guru API responded ${res.status}`);
+      const cached = state.__ipoGuruCache;
+      if (cached?.key === apiKey && Date.now() - cached.at < CACHE_MS) {
+        if (cached.pending) return cached.pending;
+        if (cached.data) return cached.data;
+        throw new Error(cached.error ?? "IPO Guru temporarily unavailable");
       }
-      const json: RawResponse = await res.json();
-      const rows = json.data ?? [];
-      return rows
-        .map(normalize)
-        .filter((ipo): ipo is CalendarIPO => ipo !== null);
+      const entry: NonNullable<typeof state.__ipoGuruCache> = { key: apiKey, at: Date.now() };
+      const pending = (async () => {
+        try {
+          const res = await fetch(`${BASE_URL}/ipos`, {
+            headers: { "X-API-KEY": apiKey, Accept: "application/json" },
+            next: { revalidate: CACHE_MS / 1000 },
+            signal: AbortSignal.timeout(10000),
+          });
+          if (!res.ok) throw new Error(`IPO Guru API responded ${res.status}`);
+          const json: RawResponse = await res.json();
+          if (json.success !== true || !Array.isArray(json.data)) {
+            throw new Error("Invalid IPO Guru response");
+          }
+          const rows = json.data.map(normalize).filter((ipo): ipo is CalendarIPO => ipo !== null);
+          entry.data = rows;
+          return rows;
+        } catch (error) {
+          entry.error = error instanceof Error ? error.message : "IPO Guru unavailable";
+          throw error;
+        } finally {
+          entry.pending = undefined;
+        }
+      })();
+      entry.pending = pending;
+      state.__ipoGuruCache = entry;
+      return pending;
     },
   };
 }

@@ -138,17 +138,6 @@ function LiveISTClock() {
   );
 }
 
-function UpdatedAgo({ lastUpdated }: { lastUpdated: string }) {
-  const now = useNowTicker();
-  const secs = Math.max(
-    0,
-    Math.round((now - new Date(lastUpdated).getTime()) / 1000)
-  );
-  const text =
-    secs < 5 ? "just now" : secs < 60 ? `${secs}s ago` : `${Math.floor(secs / 60)}m ago`;
-  return <span>Updated {text}</span>;
-}
-
 export function IPOCalendarView() {
   const [data, setData] = useState<CalendarResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -753,12 +742,12 @@ export function IPOCalendarView() {
       {data && (
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">
-            Showing {visible.length} of {data.total} · <UpdatedAgo lastUpdated={data.lastUpdated} />
+            Showing {visible.length} of {data.total}
           </p>
           <p className="text-[11px] text-muted-foreground/70">
             {data.dataSource === "live" ? (
               <>
-                Data via{" "}
+                Data by{" "}
                 {data.credit?.url ? (
                   <a
                     href={data.credit.url}

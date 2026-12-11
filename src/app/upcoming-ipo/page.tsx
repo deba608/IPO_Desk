@@ -110,9 +110,11 @@ export default async function UpcomingIpoPage() {
   let upcomingIpos: IpoItem[] = [];
   let openIpos: IpoItem[] = [];
   let itemListSchema: object = {};
+  let ipoGuruCredit = false;
 
   try {
-    const { ipos } = await getCalendar();
+    const { ipos, credit } = await getCalendar();
+    ipoGuruCredit = credit?.name === "IPO Guru";
     upcomingIpos = ipos.filter((i) => i.lifecycle === "upcoming");
     openIpos = ipos.filter((i) => i.lifecycle === "open");
 
@@ -227,7 +229,7 @@ export default async function UpcomingIpoPage() {
           {openIpos.length > 0 && (
             <section>
               <h2 className="text-xl font-bold text-foreground mb-1">
-                IPOs Open for Subscription Now
+                IPOs Open Today
               </h2>
               <p className="text-sm text-muted-foreground mb-5">
                 These IPOs are currently accepting applications. Apply via your broker before the
@@ -246,10 +248,8 @@ export default async function UpcomingIpoPage() {
                       <th className="px-4 py-3 text-left font-semibold text-foreground">
                         Lot Size
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
-                        Issue Size
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">Closes</th>
+                      <th className="px-4 py-3 text-left font-semibold text-foreground">GMP</th>
+                      <th className="px-4 py-3 text-left font-semibold text-foreground">Dates</th>
                       <th className="px-4 py-3 text-left font-semibold text-foreground">Board</th>
                     </tr>
                   </thead>
@@ -273,10 +273,12 @@ export default async function UpcomingIpoPage() {
                         <td className="px-4 py-3 text-muted-foreground">
                           {ipo.lotSize} shares
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          {formatCr(ipo.issueSizeCr)}
+                        <td className="px-4 py-3 text-muted-foreground" title={ipo.gmpUpdatedAt ? `Updated ${ipo.gmpUpdatedAt}` : undefined}>
+                          {ipo.gmp !== undefined ? `Rs ${ipo.gmp}${ipo.gmpPercent !== undefined ? ` (${ipo.gmpPercent}%)` : ""}` : "--"}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">{ipo.closeDate}</td>
+                        <td className="px-4 py-3 text-muted-foreground">
+                          {ipo.openDate} to {ipo.closeDate}
+                        </td>
                         <td className="px-4 py-3">
                           <span
                             className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -293,6 +295,14 @@ export default async function UpcomingIpoPage() {
                   </tbody>
                 </table>
               </div>
+              {ipoGuruCredit && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Data by{" "}
+                  <a href="https://www.ipoguru.in" target="_blank" rel="noopener" className="underline">
+                    IPO Guru
+                  </a>
+                </p>
+              )}
             </section>
           )}
 
