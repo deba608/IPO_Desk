@@ -100,9 +100,14 @@ export async function findCalendarIPO(
   id: string
 ): Promise<CalendarIPOWithStatus | undefined> {
   const today = todayISO();
-  const { ipos } = await loadCatalogue();
+  const { ipos, source } = await loadCatalogue();
   let match = ipos.find((ipo) => ipo.id === id);
-  if (!match) return undefined;
+  if (!match) {
+    // Sample data means every provider is down, not that the IPO is gone. An
+    // error is not cached at the edge; a 404 would be.
+    if (source === "sample") throw new Error("IPO catalogue unavailable");
+    return undefined;
+  }
 
   // The list report only carries the cap price, so a flat band (min === max)
   // is usually a book-built range collapsed to its upper bound. The detail

@@ -269,8 +269,8 @@ export function IPOCalendarView() {
   // flash) and never override the user's selected tab.
   const load = useCallback(async (background: boolean) => {
     try {
-      // The server-side catalogue cache has a 60s TTL, matching the poll
-      // interval — no need for the (secret-gated) ?refresh=true bypass here.
+      // The edge cache answers most polls (5 min TTL), so polling is cheap and
+      // there is no need for the (secret-gated) ?refresh=true bypass here.
       const res = await fetch("/api/calendar", { cache: "no-store" });
       if (!res.ok) throw new Error("Failed to load calendar");
       const json: CalendarResponse = await res.json();

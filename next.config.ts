@@ -51,6 +51,18 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // IPO pages are the same for every visitor (alerts load client-side),
+        // so let Vercel's edge reuse a render. Kept short: GMP and
+        // subscription numbers move during the day.
+        source: "/ipo/:id",
+        headers: [
+          {
+            key: "Vercel-CDN-Cache-Control",
+            value: "public, s-maxage=300, stale-while-revalidate=60",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           {

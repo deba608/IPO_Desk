@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { CalendarIPO, DataSource, ProviderCredit } from "@/types/calendar.types";
 import { CalendarProvider } from "./types";
 import { seedProvider } from "./seed.provider";
@@ -23,6 +24,13 @@ export interface CatalogueResult {
 }
 
 const TTL_MS = 60 * 1000;
+
+// Shared across serverless instances, so one scrape (and one round of DB
+// upserts) serves all of them instead of one per instance per minute.
+const SHARED_TTL_S = 120;
+// The shared cache serves an expired copy while it refreshes, however old it
+// is. Past this age, scrape now rather than show old GMP after a quiet spell.
+const SHARED_MAX_AGE_MS = 4 * 60 * 1000;
 
 // globalThis so the cache survives module duplication across route bundles
 // and warm serverless instances (a module-local `let` re-scrapes on every
@@ -153,12 +161,8 @@ async function persistToDb(ipos: CalendarIPO[], source: DataSource, credit?: Pro
   }
 }
 
-export async function loadCatalogue(forceRefresh = false): Promise<CatalogueResult> {
-  const cached = getCache();
-  if (!forceRefresh && cached && Date.now() - cached.at < TTL_MS) {
-    return cached.result;
-  }
-
+/** Scrape the live providers in order. Undefined when all of them fail. */
+async function scrapeCatalogue(): Promise<CatalogueResult | undefined> {
   for (const provider of liveProviders()) {
     try {
       const ipos = await provider.fetchCatalogue();
@@ -168,7 +172,6 @@ export async function loadCatalogue(forceRefresh = false): Promise<CatalogueResu
         source: provider.source,
         credit: provider.credit,
       };
-      setCache(result);
       // Awaited: on serverless the function can freeze right after the
       // response, silently dropping fire-and-forget GMP snapshot writes.
       await persistToDb(ipos, provider.source, provider.credit);
@@ -178,7 +181,49 @@ export async function loadCatalogue(forceRefresh = false): Promise<CatalogueResu
     }
   }
 
-  const stale = getCache();
-  if (stale) return stale.result;
+  return undefined;
+}
+
+const readSharedCatalogue = unstable_cache(
+  async () => {
+    const result = await scrapeCatalogue();
+    // Throwing keeps a failed scrape out of the shared cache.
+    if (!result) throw new Error("All live IPO providers failed");
+    return { at: Date.now(), result };
+  },
+  ["ipo-catalogue"],
+  { revalidate: SHARED_TTL_S }
+);
+
+export async function loadCatalogue(forceRefresh = false): Promise<CatalogueResult> {
+  const cached = getCache();
+  if (!forceRefresh && cached && Date.now() - cached.at < TTL_MS) {
+    return cached.result;
+  }
+
+  let expired: CatalogueResult | undefined;
+  let result: CatalogueResult | undefined;
+  if (forceRefresh) {
+    result = await scrapeCatalogue();
+  } else {
+    try {
+      const shared = await readSharedCatalogue();
+      if (Date.now() - shared.at < SHARED_MAX_AGE_MS) {
+        setCache(shared.result);
+        return shared.result;
+      }
+      expired = shared.result;
+      result = await scrapeCatalogue();
+    } catch (err) {
+      console.error("[calendar] shared catalogue unavailable:", err);
+    }
+  }
+  if (result) {
+    setCache(result);
+    return result;
+  }
+
+  const stale = getCache()?.result ?? expired;
+  if (stale) return stale;
   return { ipos: await seedProvider.fetchCatalogue(), source: "sample" };
 }

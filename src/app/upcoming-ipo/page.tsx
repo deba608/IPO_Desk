@@ -4,6 +4,9 @@ import Link from "next/link";
 import { getCalendar } from "@/features/ipo-calendar/lib/calendar.service";
 import { siteUrl } from "@/lib/siteConfig";
 
+// Few visits: a stored page would show hours-old GMP to the next visitor.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Upcoming IPO India 2026 -- All Mainboard & SME IPOs This Week",
   description:
