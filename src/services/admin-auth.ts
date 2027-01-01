@@ -11,6 +11,7 @@
 
 import { createHash, createHmac, randomInt, timingSafeEqual } from "crypto";
 import { checkDbAvailability, getPrisma } from "./db.service";
+import { isRateLimited } from "@/lib/rate-limit";
 
 const OTP_LENGTH = 6;
 const OTP_TTL_MS = 10 * 60 * 1000;
@@ -75,27 +76,13 @@ interface Challenge {
   attempts: number;
   resendAfter: number;
   expiresAt: number;
-  requestedAt: number[];
 }
 
 const memStore = globalThis as unknown as {
   __adminOtp?: Map<string, Challenge>;
-  __adminOtpRate?: Map<string, number[]>;
 };
 memStore.__adminOtp ??= new Map();
-memStore.__adminOtpRate ??= new Map();
 const memChallenges = memStore.__adminOtp;
-/**
- * Hourly request timestamps per identifier. Kept in memory INDEPENDENT of the
- * DB challenge row (the DB schema has no requestedAt column), so the
- * OTP_MAX_REQUESTS_PER_HOUR limit is enforced whether or not DATABASE_URL is
- * set. Best-effort on multi-instance (use Redis for strict enforcement).
- */
-const memHourlyRequests = memStore.__adminOtpRate;
-
-function pruneHourly(timestamps: number[], now: number): number[] {
-  return timestamps.filter((t) => now - t < 3600 * 1000);
-}
 
 async function readChallenge(key: string): Promise<Challenge | null> {
   if (checkDbAvailability()) {
@@ -110,7 +97,6 @@ async function readChallenge(key: string): Promise<Challenge | null> {
         attempts: row.attempts,
         resendAfter: row.resendAfter.getTime(),
         expiresAt: row.expiresAt.getTime(),
-        requestedAt: [],
       };
     } catch {
       return memChallenges.get(key) ?? null;
@@ -195,7 +181,6 @@ async function consumeAttempt(key: string, now: number): Promise<Challenge | nul
         attempts: row.attempts,
         resendAfter: row.resendAfter.getTime(),
         expiresAt: row.expiresAt.getTime(),
-        requestedAt: [],
       };
     } catch {
       // Fall through to the in-memory copy (dev / DB outage).
@@ -259,22 +244,19 @@ export async function createChallenge(
   if (existing && now < existing.resendAfter) {
     return { ok: false, reason: "rate_limited" };
   }
-  // Hourly cap enforced from the in-memory ledger (works with or without DB).
-  const hourly = pruneHourly(memHourlyRequests.get(key) ?? [], now);
-  if (hourly.length >= OTP_MAX_REQUESTS_PER_HOUR) {
+  // Hourly cap per identifier, on the shared limiter: enforced across every
+  // instance when Postgres is configured, per instance otherwise.
+  if (await isRateLimited(`otp-hourly:${key}`, OTP_MAX_REQUESTS_PER_HOUR, 3600 * 1000)) {
     return { ok: false, reason: "rate_limited" };
   }
 
   const code = randomCode();
-  const prev = pruneHourly(existing?.requestedAt ?? [], now);
   await writeChallenge(key, {
     codeHash: sha256Hex(code),
     attempts: 0,
     resendAfter: now + OTP_RESEND_COOLDOWN_MS,
     expiresAt: now + OTP_TTL_MS,
-    requestedAt: [...prev, now],
   });
-  memHourlyRequests.set(key, [...hourly, now]);
   return { ok: true, code, identifier, kind };
 }
 

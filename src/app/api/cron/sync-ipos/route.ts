@@ -14,6 +14,7 @@ import { syncAllRegistrars } from "@/services/registrar-sync";
 import { loadCatalogue } from "@/features/ipo-calendar/lib/providers";
 import { bearerToken, secretsMatch } from "@/lib/server-secret";
 import { checkDbAvailability, getPrisma } from "@/services/db.service";
+import { pruneRateLimitBuckets } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -63,6 +64,14 @@ export async function GET(request: NextRequest) {
       console.error("[cron] alert prune failed (non-fatal):", error);
     }
 
+    // Expired rate-limit windows are dead weight; a live window is untouched.
+    let rateLimitBucketsPruned = 0;
+    try {
+      rateLimitBucketsPruned = await pruneRateLimitBuckets();
+    } catch (error: unknown) {
+      console.error("[cron] rate-limit prune failed (non-fatal):", error);
+    }
+
     return NextResponse.json({
       ok: registrarResult.status === "fulfilled" || calendarResult.status === "fulfilled",
       synced: Object.values(counts).reduce((sum, n) => sum + n, 0),
@@ -73,6 +82,7 @@ export async function GET(request: NextRequest) {
           : undefined,
       calendar,
       alertsPruned,
+      rateLimitBucketsPruned,
       syncedAt: new Date().toISOString(),
     });
   } catch (error: unknown) {

@@ -23,7 +23,7 @@ const VerifySchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (isRateLimited(`otp-verify:${getClientKey(request)}`, 20, 60 * 1000)) {
+  if (await isRateLimited(`otp-verify:${getClientKey(request)}`, 20, 60 * 1000)) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
