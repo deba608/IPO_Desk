@@ -177,7 +177,7 @@ export default function IpoAllotmentCheckPage() {
               <h2 className="text-xl font-bold text-foreground mb-4">
                 How to Check IPO Allotment Status
               </h2>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground max-w-prose">
                 After an IPO closes, the registrar finalises the basis of allotment within 6
                 business days. You can check whether you received shares using your PAN number.
               </p>
@@ -201,7 +201,7 @@ export default function IpoAllotmentCheckPage() {
 
             <section>
               <h2 className="text-xl font-bold text-foreground mb-4">Supported Registrars</h2>
-              <p className="text-muted-foreground mb-4">
+              <p className="text-muted-foreground mb-4 max-w-prose">
                 Every Indian IPO appoints one of seven SEBI-registered registrars. IPO Desk
                 (IPODESK) connects to all seven:
               </p>
@@ -237,7 +237,7 @@ export default function IpoAllotmentCheckPage() {
               <h2 className="text-xl font-bold text-foreground mb-4">
                 How IPO Allotment Works (SEBI Rules)
               </h2>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground max-w-prose">
                 Indian IPOs use the ASBA (Application Supported by Blocked Amount) mechanism. Your
                 bank blocks the application money until allotment. Under SEBI guidelines for the
                 retail category:
@@ -275,7 +275,7 @@ export default function IpoAllotmentCheckPage() {
                         +
                       </span>
                     </summary>
-                    <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{item.a}</p>
+                    <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-prose">{item.a}</p>
                   </details>
                 ))}
               </div>
@@ -285,7 +285,7 @@ export default function IpoAllotmentCheckPage() {
               <h2 className="text-lg font-bold text-foreground">
                 Ready to check your allotment?
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-2 text-sm text-muted-foreground max-w-prose">
                 IPO Desk (IPODESK) is free, instant, and works for all Indian registrars.
               </p>
               <Link
@@ -301,8 +301,8 @@ export default function IpoAllotmentCheckPage() {
 
       <footer className="border-t border-border py-3">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-[10px] text-muted-foreground">
-            &copy; 2026 IPO Desk (IPODESK) &mdash; Allotment data sourced from official registrar
+          <p className="text-[11px] text-muted-foreground max-w-prose">
+            &copy; {currentYear} IPO Desk (IPODESK) &mdash; Allotment data sourced from official registrar
             systems.
           </p>
         </div>

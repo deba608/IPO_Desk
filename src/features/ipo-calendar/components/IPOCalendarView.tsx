@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircle, CalendarRange, Clock, Download, LayoutGrid, List, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import {
   CalendarIPOWithStatus,
@@ -15,19 +15,10 @@ import { IPOCalendarListRow, IPOCalendarListHeader } from "./IPOCalendarListRow"
 import { CalendarHighlights } from "./CalendarHighlights";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { exportIPOs } from "../lib/export";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
 type ViewMode = "grid" | "list";
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 type LifecycleTab = IPOLifecycle | "all" | "watchlist";
 type BoardFilter = IPOBoard | "all";
@@ -120,20 +111,26 @@ const IST_CLOCK_FORMAT = new Intl.DateTimeFormat("en-IN", {
   hour12: true,
 });
 
-function useNowTicker() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
+/** Current time, ticking each second. Null until mounted: the server's time
+ *  would never match the browser's, and a mismatch breaks hydration. */
+function subscribeSeconds(onTick: () => void) {
+  const t = setInterval(onTick, 1000);
+  return () => clearInterval(t);
+}
+// Whole seconds, so repeated reads within one tick return the same value.
+const readNow = () => Math.floor(Date.now() / 1000) * 1000;
+const readNowOnServer = () => null;
+
+function useNowTicker(): number | null {
+  return useSyncExternalStore(subscribeSeconds, readNow, readNowOnServer);
 }
 
 function LiveISTClock() {
   const now = useNowTicker();
   return (
-    <span className="tabular-nums">
-      {IST_CLOCK_FORMAT.format(now)} IST
+    // Fixed width keeps the row from shifting when the time appears.
+    <span className="inline-block min-w-[24ch] tabular-nums">
+      {now === null ? "\u00a0" : `${IST_CLOCK_FORMAT.format(now)} IST`}
     </span>
   );
 }
@@ -509,7 +506,7 @@ export function IPOCalendarView() {
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Filters</span>
             {activeFiltersCount > 0 && (
-              <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-white">
+              <span className="rounded-full bg-primary px-1.5 py-0.5 text-[11px] text-white">
                 {activeFiltersCount}
               </span>
             )}

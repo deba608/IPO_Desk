@@ -103,7 +103,7 @@ export function CommandPalette() {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 hover:bg-slate-700 hover:text-slate-200"
+                  className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-semibold text-slate-400 hover:bg-slate-700 hover:text-slate-200"
                 >
                   Clear
                 </button>
@@ -126,7 +126,7 @@ export function CommandPalette() {
                 >
                   <SearchCode className="h-4 w-4 text-primary" />
                   <span>Allotment Checker</span>
-                  <span className="ml-auto text-[10px] text-slate-500">Go to</span>
+                  <span className="ml-auto text-[11px] text-slate-500">Go to</span>
                 </Command.Item>
                 <Command.Item
                   onSelect={() => navigate("/calendar")}
@@ -142,7 +142,7 @@ export function CommandPalette() {
                 >
                   <History className="h-4 w-4 text-amber-400" />
                   <span>Checking History</span>
-                  <span className="ml-auto text-[10px] text-slate-500">Go to</span>
+                  <span className="ml-auto text-[11px] text-slate-500">Go to</span>
                 </Command.Item>
               </Command.Group>
 
@@ -205,7 +205,7 @@ export function CommandPalette() {
                         <Flame className={cn("h-4 w-4 shrink-0", ipo.lifecycle === "open" ? "text-emerald-400 animate-pulse" : "text-slate-500")} />
                         <span className="truncate">{ipo.name}</span>
                         <span className={cn(
-                          "text-[9px] px-1 rounded font-normal uppercase shrink-0",
+                          "text-[11px] px-1 rounded font-normal uppercase shrink-0",
                           ipo.board === "mainboard" ? "bg-slate-800 text-slate-300" : "border border-slate-700 text-slate-400"
                         )}>
                           {ipo.board === "mainboard" ? "Main" : "SME"}
@@ -248,7 +248,7 @@ export function CommandPalette() {
                       <div className="flex items-center gap-3 min-w-0">
                         <Tag className="h-4 w-4 text-slate-500 shrink-0" />
                         <span className="truncate">{ipo.name}</span>
-                        <span className="text-[9px] text-slate-500 lowercase">
+                        <span className="text-[11px] text-slate-500 lowercase">
                           ({ipo.lifecycle})
                         </span>
                       </div>
@@ -282,11 +282,11 @@ export function CommandPalette() {
             {/* Footer / Shortcut info */}
             <div className="flex items-center justify-between gap-2 border-t border-slate-800 bg-slate-900/50 px-4 py-3 text-[11px] text-slate-500 select-none">
               <div className="hidden min-w-0 items-center gap-1.5 sm:flex">
-                <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[9px] text-slate-300">↑↓</span>
+                <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[11px] text-slate-300">↑↓</span>
                 <span>Navigate</span>
-                <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[9px] text-slate-300 ml-2">↵</span>
+                <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[11px] text-slate-300 ml-2">↵</span>
                 <span>Select</span>
-                <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[9px] text-slate-300 ml-2">Esc</span>
+                <span className="rounded bg-slate-800 px-1 py-0.5 font-mono text-[11px] text-slate-300 ml-2">Esc</span>
                 <span>Close</span>
               </div>
               <div className="flex items-center gap-1">

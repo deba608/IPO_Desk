@@ -12,9 +12,12 @@
   --color-muted-fg: #94a3b8;
 
   /* Primary — Indigo */
-  --color-primary: #6366f1;
+  /* #5b5ef0 keeps white button text above 4.5:1 (was #6366f1, 4.47:1). */
+  --color-primary: #5b5ef0;
   --color-primary-fg: #ffffff;
-  --color-primary-light: rgba(99, 102, 241, 0.15);
+  --color-primary-light: rgba(91, 94, 240, 0.15);
+  /* Primary as text on dark surfaces: 6.5:1 on background, 4.8:1 on raised cards. */
+  --color-primary-text: #8b93f9;
 
   /* Status */
   --color-success: #10b981;
@@ -62,13 +65,13 @@ body {
 .bg-muted { background-color: #1e293b; }
 .bg-secondary { background-color: #1e293b; }
 .bg-accent { background-color: #1e293b; }
-.bg-primary { background-color: #6366f1; }
+.bg-primary { background-color: #5b5ef0; }
 .bg-destructive { background-color: #f43f5e; }
 
 .text-foreground { color: #f1f5f9; }
 .text-card-foreground { color: #f1f5f9; }
 .text-popover-foreground { color: #f1f5f9; }
-.text-primary { color: #6366f1; }
+.text-primary { color: #8b93f9; }
 .text-primary-foreground { color: #ffffff; }
 .text-secondary-foreground { color: #f1f5f9; }
 .text-muted-foreground { color: #94a3b8; }
@@ -79,10 +82,10 @@ body {
 .border-border { border-color: #334155; }
 .border-input { border-color: #334155; }
 
-.ring-ring { --tw-ring-color: #6366f1; }
+.ring-ring { --tw-ring-color: #8b93f9; }
 .ring-offset-background { --tw-ring-offset-color: #0f172a; }
 
-.hover\:bg-primary\/90:hover { background-color: rgba(99, 102, 241, 0.9); }
+.hover\:bg-primary\/90:hover { background-color: rgba(91, 94, 240, 0.9); }
 .hover\:bg-accent:hover { background-color: #293548; }
 .hover\:text-accent-foreground:hover { color: #f1f5f9; }
 .hover\:bg-muted\/30:hover { background-color: rgba(30, 41, 59, 0.3); }
@@ -92,13 +95,22 @@ body {
 .data-\[state\=active\]\:bg-background[data-state=active] { background-color: #0f172a; }
 .data-\[state\=active\]\:text-foreground[data-state=active] { color: #f1f5f9; }
 
-/* Gradient text */
+/* Accent words in headings: a solid tint, not gradient-clipped text
+   (gradient text fails contrast checks and reads as decoration). */
 .gradient-text {
-  background: linear-gradient(135deg, #6366f1, #60a5fa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #a5b4fc;
 }
+
+/* Typography: even heading lines, no one-word last lines in copy. */
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+
+/* Browser surfaces in the palette. */
+::selection { background-color: rgba(139, 147, 249, 0.35); color: #f1f5f9; }
+:focus-visible { outline: 2px solid #8b93f9; outline-offset: 2px; }
+input, textarea { caret-color: #8b93f9; }
+::placeholder { color: #94a3b8; opacity: 1; }
+.tabular-nums, table td { font-variant-numeric: tabular-nums; }
 
 /* Glass effect */
 .glass {

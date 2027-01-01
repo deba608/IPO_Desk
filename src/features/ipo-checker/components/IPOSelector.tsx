@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { IPO } from "@/types/ipo.types";
 import { cn } from "@/lib/utils";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
 function isSME(name: string): boolean {
   return /\bSME\b/i.test(name);
@@ -62,16 +63,6 @@ interface IPOSelectorProps {
   onChange: (ipo: IPO | null) => void;
 }
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 const LIST_REFRESH_MS = 60 * 1000;
 
@@ -437,7 +428,7 @@ export function IPOSelector({ value, onChange }: IPOSelectorProps) {
                     >
                       {type === "all" ? "All" : type === "mainboard" ? "Mainboard" : "SME"}
                       <span className={cn(
-                        "ml-1 rounded-full px-1 py-px text-[9px] font-bold",
+                        "ml-1 rounded-full px-1 py-px text-[11px] font-bold",
                         active ? "bg-primary/10 text-primary" : "text-muted-foreground/50"
                       )}>
                         {count}
@@ -501,7 +492,7 @@ export function IPOSelector({ value, onChange }: IPOSelectorProps) {
                           {highlight(ipo.name, search)}
                         </span>
                       </span>
-                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
+                      <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted-foreground">
                         {REGISTRAR_LABELS[ipo.registrar] ?? ipo.registrar}
                       </span>
                     </button>
@@ -515,7 +506,7 @@ export function IPOSelector({ value, onChange }: IPOSelectorProps) {
               <p className="text-xs text-muted-foreground">
                 {filtered.length} of {ipos.length} active
               </p>
-              <p className="hidden items-center gap-1 text-[10px] text-muted-foreground sm:flex">
+              <p className="hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
                 <kbd className="rounded bg-muted px-1 py-0.5 font-mono">↑↓</kbd>
                 navigate
                 <kbd className="ml-1 rounded bg-muted px-1 py-0.5 font-mono">

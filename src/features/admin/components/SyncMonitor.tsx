@@ -190,23 +190,23 @@ export function SyncMonitor() {
                     <h3 className="text-xs font-semibold text-foreground">
                       {reg.name}
                     </h3>
-                    <p className="text-[10px] text-muted-foreground font-mono">
+                    <p className="text-[11px] text-muted-foreground font-mono">
                       {reg.code}
                     </p>
                   </div>
                 </div>
 
                 {count === undefined ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                     No data yet
                   </span>
                 ) : count > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     {count} IPOs
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-400">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">
                     0 IPOs
                   </span>
                 )}
@@ -214,7 +214,7 @@ export function SyncMonitor() {
 
               <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3 text-[11px] text-muted-foreground">
                 <span className="truncate max-w-[170px]">{reg.type}</span>
-                <span className="flex items-center gap-1 font-mono text-[10px]">
+                <span className="flex items-center gap-1 font-mono text-[11px]">
                   <Clock className="h-3 w-3" />{" "}
                   {lastSyncResult ? `${lastSyncResult.timestamp} IST` : "not run yet"}
                 </span>
@@ -234,20 +234,20 @@ export function SyncMonitor() {
                 <h3 className="text-xs font-semibold text-foreground">
                   Prisma Postgres Store
                 </h3>
-                <p className="text-[10px] text-muted-foreground font-mono">
+                <p className="text-[11px] text-muted-foreground font-mono">
                   Schema v1.2
                 </p>
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-400">
               Ready
             </span>
           </div>
 
           <div className="mt-4 flex items-center justify-between border-t border-border/40 pt-3 text-[11px] text-muted-foreground">
             <span>GMP & Sub Snapshots</span>
-            <span className="font-mono text-[10px] text-foreground">
+            <span className="font-mono text-[11px] text-foreground">
               Auto-persisting
             </span>
           </div>

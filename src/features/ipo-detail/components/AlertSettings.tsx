@@ -189,7 +189,7 @@ export function AlertSettings({ ipoId, ipoName }: AlertSettingsProps) {
                         {alert.threshold !== undefined && ` ${alert.threshold}`}
                       </span>
                       {!alert.enabled && (
-                        <Badge variant="outline" className="text-[9px]">OFF</Badge>
+                        <Badge variant="outline" className="text-[11px]">OFF</Badge>
                       )}
                       <button
                         onClick={async () => {

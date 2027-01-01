@@ -21,6 +21,7 @@ import { useWatchlist } from "@/hooks/useWatchlist";
 import { formatCrore, formatINR, formatDate, formatDateRange } from "../lib/format";
 import { AddToCalendarButton } from "./AddToCalendarButton";
 import { SubscriptionDetailsPopover } from "./SubscriptionDetailsPopover";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
 /** "Closes in 2d" / "Opens today" / "Lists in 5d" relative to now (IST dates). */
 function relativeChip(ipo: CalendarIPOWithStatus): string | null {
@@ -50,16 +51,6 @@ function relativeChip(ipo: CalendarIPOWithStatus): string | null {
   }
 }
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 const LIFECYCLE_CONFIG: Record<
   IPOLifecycle,
@@ -108,15 +99,15 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h3 className="truncate font-semibold text-foreground group-hover:text-primary">
+            <h2 className="truncate text-base font-semibold text-foreground group-hover:text-primary">
               {ipo.name}
-            </h3>
+            </h2>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Badge
               variant={ipo.board === "mainboard" ? "default" : "outline"}
-              className="text-[10px]"
+              className="text-[11px]"
             >
               {ipo.board === "mainboard" ? "Mainboard" : "SME"}
             </Badge>
@@ -153,7 +144,7 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
               {status.label}
             </Badge>
             {chip && (
-              <span className="text-[10px] font-medium text-muted-foreground">{chip}</span>
+              <span className="text-[11px] font-medium text-muted-foreground">{chip}</span>
             )}
           </div>
         </div>
@@ -239,7 +230,7 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
                   </span>
                 )}
                 <span className="font-semibold text-primary">{subTotal}× total</span>
-                <span className="text-[10px] text-slate-500">ℹ️</span>
+                <span className="text-[11px] text-slate-500">ℹ️</span>
               </div>
             </div>
           }
@@ -281,7 +272,7 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
           </div>
         ) : ipo.gmp !== undefined ? (
           <div className="shrink-0 text-right">
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">GMP</p>
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">GMP</p>
             <p className="text-sm font-semibold text-emerald-400">
               ₹{ipo.gmp}
               {ipo.gmpPercent !== undefined && (
@@ -290,7 +281,7 @@ export function IPOCalendarCard({ ipo }: { ipo: CalendarIPOWithStatus }) {
                 </span>
               )}
             </p>
-            {ipo.gmpUpdatedAt && <p className="text-[10px] text-muted-foreground">As of {new Date(ipo.gmpUpdatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>}
+            {ipo.gmpUpdatedAt && <p suppressHydrationWarning className="text-[11px] text-muted-foreground">As of {new Date(ipo.gmpUpdatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</p>}
           </div>
         ) : null}
       </div>

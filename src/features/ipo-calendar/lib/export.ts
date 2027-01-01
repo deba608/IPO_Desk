@@ -1,16 +1,7 @@
 import ExcelJS from "exceljs";
 import { CalendarIPOWithStatus } from "@/types/calendar.types";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);

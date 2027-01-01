@@ -234,7 +234,7 @@ export function RecentIPOsFeed({ onSelect }: RecentIPOsFeedProps) {
         {/* Freshness */}
         {lastUpdated && (
           <span
-            className="hidden sm:flex items-center gap-1 text-[10px] text-muted-foreground"
+            className="hidden sm:flex items-center gap-1 text-[11px] text-muted-foreground"
             title={new Date(lastUpdated).toLocaleString()}
           >
             <Clock className="h-3 w-3 shrink-0" />
@@ -274,7 +274,7 @@ export function RecentIPOsFeed({ onSelect }: RecentIPOsFeedProps) {
                 {tab.label}
                 <span
                   className={cn(
-                    "rounded-full px-1.5 py-px text-[9px] font-bold transition-colors",
+                    "rounded-full px-1.5 py-px text-[11px] font-bold transition-colors",
                     active
                       ? "bg-primary/10 text-primary"
                       : "bg-transparent text-muted-foreground/50"
@@ -322,7 +322,7 @@ export function RecentIPOsFeed({ onSelect }: RecentIPOsFeedProps) {
                 {ipo.lifecycle && (
                   <span
                     className={cn(
-                      "shrink-0 rounded-full px-1.5 py-px text-[9px] font-semibold leading-4",
+                      "shrink-0 rounded-full px-1.5 py-px text-[11px] font-semibold leading-4",
                       LIFECYCHIP_STYLES[ipo.lifecycle]
                     )}
                   >
@@ -331,7 +331,7 @@ export function RecentIPOsFeed({ onSelect }: RecentIPOsFeedProps) {
                 )}
 
                 {/* Registrar badge */}
-                <span className="shrink-0 rounded-sm bg-white/5 px-1.5 py-px text-[9px] uppercase tracking-wide opacity-60 transition-opacity group-hover:opacity-90">
+                <span className="shrink-0 rounded-sm bg-white/5 px-1.5 py-px text-[11px] uppercase tracking-wide opacity-60 transition-opacity group-hover:opacity-90">
                   {REGISTRAR_LABELS[ipo.registrar] ?? ipo.registrar}
                 </span>
               </button>

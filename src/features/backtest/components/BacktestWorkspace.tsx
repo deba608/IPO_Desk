@@ -202,7 +202,7 @@ export function BacktestWorkspace() {
                 >
                   <div>
                     <span className="font-medium text-foreground">{preset.name}</span>
-                    <span className="ml-2 rounded bg-muted/60 px-1.5 py-0.5 text-[10px] text-muted-foreground font-mono">
+                    <span className="ml-2 rounded bg-muted/60 px-1.5 py-0.5 text-xs text-muted-foreground font-mono">
                       {preset.badge}
                     </span>
                   </div>
@@ -223,7 +223,7 @@ export function BacktestWorkspace() {
                 <SlidersHorizontal className="h-4 w-4 text-primary" /> Strategy Parameters
               </h2>
               {selectedPresetId === "custom" && (
-                <Badge variant="outline" className="text-[10px] text-amber-400 border-amber-400/30">
+                <Badge variant="outline" className="text-xs text-amber-400 border-amber-400/30">
                   Custom
                 </Badge>
               )}
@@ -271,7 +271,7 @@ export function BacktestWorkspace() {
                   }
                   className="mt-2 w-full accent-primary cursor-pointer"
                 />
-                <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
                   <span>0% (Any)</span>
                   <span>50%</span>
                   <span>100%+</span>
@@ -302,7 +302,7 @@ export function BacktestWorkspace() {
                   }
                   className="mt-2 w-full accent-emerald-500 cursor-pointer"
                 />
-                <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
                   <span>0x</span>
                   <span>50x</span>
                   <span>100x+</span>
@@ -375,7 +375,7 @@ export function BacktestWorkspace() {
                     <button
                       key={s.label}
                       onClick={() => handleCustomChange("minIssueSizeCr", s.val)}
-                      className={`rounded-lg border py-1.5 text-center text-[11px] transition-colors ${
+                      className={`rounded-lg border py-1.5 text-center text-xs transition-colors ${
                         criteria.minIssueSizeCr === s.val
                           ? "border-primary bg-primary/15 font-semibold text-primary"
                           : "border-border bg-card/50 text-muted-foreground hover:bg-accent"
@@ -388,7 +388,7 @@ export function BacktestWorkspace() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-lg border border-border/60 bg-muted/30 p-3 text-[11px] text-muted-foreground">
+            <div className="mt-5 border-t border-border/60 pt-3 text-xs text-muted-foreground">
               <p className="flex items-center gap-1 font-medium text-foreground mb-1">
                 <Info className="h-3.5 w-3.5 text-primary" /> How simulation works
               </p>
@@ -403,7 +403,7 @@ export function BacktestWorkspace() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {/* Win Rate */}
             <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Strategy Win Rate
               </p>
               <div className="mt-1 flex items-baseline gap-1.5">
@@ -418,18 +418,18 @@ export function BacktestWorkspace() {
                 >
                   {result.winRatePercent}%
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   ({result.winCount}W / {result.lossCount}L)
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Bench: {result.benchmarkWinRatePercent}% win rate
               </p>
             </div>
 
             {/* Avg Listing Gain */}
             <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Avg. Listing Day Gain
               </p>
               <div className="mt-1 flex items-baseline gap-1.5">
@@ -444,7 +444,7 @@ export function BacktestWorkspace() {
                   {result.avgListingGainPercent}%
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground flex items-center gap-0.5">
+              <p className="mt-1 text-xs text-muted-foreground flex items-center gap-0.5">
                 <span
                   className={
                     result.alphaVsBenchmark >= 0
@@ -461,7 +461,7 @@ export function BacktestWorkspace() {
 
             {/* Simulated Capital Return */}
             <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Simulated Profit (₹1L Cap)
               </p>
               <div className="mt-1 flex items-baseline gap-1">
@@ -470,7 +470,7 @@ export function BacktestWorkspace() {
                   {Math.abs(result.simulatedProfit).toLocaleString("en-IN")}
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Ending: ₹{result.simulatedEndingCapital.toLocaleString("en-IN")} (
                 {result.simulatedTotalReturnPercent}%)
               </p>
@@ -478,18 +478,18 @@ export function BacktestWorkspace() {
 
             {/* Filtered Count */}
             <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Matching IPOs
               </p>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-bold text-foreground">
                   {result.matchedCount}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   / {result.totalHistoricalIpos} total
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {result.bestIpo
                   ? `Best: +${result.maxGainPercent}% (${result.bestIpo.symbol})`
                   : "No matches"}
@@ -641,7 +641,7 @@ export function BacktestWorkspace() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-border/60 bg-muted/20 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <thead className="border-b border-border/60 bg-muted/20 text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th
                   onClick={() => {
@@ -699,7 +699,7 @@ export function BacktestWorkspace() {
                         <div className="font-medium text-foreground">
                           {ipo.name}
                         </div>
-                        <div className="text-[10px] text-muted-foreground font-mono">
+                        <div className="text-xs text-muted-foreground font-mono">
                           {ipo.symbol} · Issue: ₹{ipo.issuePrice}
                         </div>
                       </td>
@@ -709,11 +709,11 @@ export function BacktestWorkspace() {
                             variant={
                               ipo.board === "mainboard" ? "default" : "secondary"
                             }
-                            className="text-[10px] px-1.5 py-0"
+                            className="text-xs px-1.5 py-0"
                           >
                             {ipo.board === "mainboard" ? "Main" : "SME"}
                           </Badge>
-                          <span className="text-[11px] text-muted-foreground truncate max-w-[140px]">
+                          <span className="text-xs text-muted-foreground truncate max-w-[140px]">
                             {ipo.sector}
                           </span>
                         </div>
@@ -734,7 +734,7 @@ export function BacktestWorkspace() {
                         <span className="font-medium text-foreground">
                           ₹{ipo.gmp}
                         </span>
-                        <span className="ml-1 text-[10px] text-muted-foreground font-mono">
+                        <span className="ml-1 text-xs text-muted-foreground font-mono">
                           ({ipo.gmpPercent}%)
                         </span>
                       </td>

@@ -193,7 +193,7 @@ export function LogViewer() {
                 >
                   <span className="shrink-0 text-zinc-500">{time}</span>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] uppercase font-bold ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] uppercase font-bold ${
                       isErr
                         ? "bg-rose-500/20 text-rose-400"
                         : isWarn

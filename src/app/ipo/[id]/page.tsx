@@ -22,6 +22,7 @@ import { SubscriptionBars } from "@/features/ipo-detail/components/SubscriptionB
 import { AllotmentOdds } from "@/features/ipo-detail/components/AllotmentOdds";
 import { Timeline } from "@/features/ipo-detail/components/Timeline";
 import { AddToCalendar } from "@/features/ipo-detail/components/AddToCalendar";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
 // recharts-heavy sections load after the core IPO facts (code-split).
 // (named nextDynamic: this route already exports `dynamic = "force-dynamic"`.)
@@ -47,16 +48,6 @@ import { IpoFaq } from "@/features/ipo-detail/components/IpoFaq";
 
 export const dynamic = "force-dynamic";
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 const LIFECYCLE_LABEL: Record<string, string> = {
   upcoming: "Upcoming",
@@ -116,9 +107,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-lg border border-border bg-card px-3 py-2.5">
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-base font-semibold text-foreground">{value}</p>
-      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -286,7 +277,7 @@ export default async function IPODetailPage({ params }: PageProps) {
             {/* GMP or listing gain chip */}
             {ipo.lifecycle === "listed" && gain !== undefined ? (
               <div className={`rounded-lg border px-3 py-2 text-right ${gain >= 0 ? "border-emerald-500/30 bg-emerald-500/10" : "border-rose-500/30 bg-rose-500/10"}`}>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Listing Gain</p>
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Listing Gain</p>
                 <p className={`flex items-center gap-1 text-lg font-bold ${gain >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
                   {gain >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
                   {gain >= 0 ? "+" : ""}{gain}%
@@ -294,7 +285,7 @@ export default async function IPODetailPage({ params }: PageProps) {
               </div>
             ) : ipo.gmp !== undefined ? (
               <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-right">
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">GMP</p>
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">GMP</p>
                 <p className="text-lg font-bold text-emerald-400">
                   ₹{ipo.gmp}
                   {ipo.gmpPercent !== undefined && <span className="ml-1 text-xs font-normal text-muted-foreground">({ipo.gmpPercent}%)</span>}
@@ -322,7 +313,7 @@ export default async function IPODetailPage({ params }: PageProps) {
               <SectionCard title="Subscription Status" compact>
                 <SubscriptionBars subscription={ipo.subscription} />
                 {ipo.subscription.updatedAt && (
-                  <p className="mt-2 text-[10px] text-muted-foreground">
+                  <p className="mt-2 text-[11px] text-muted-foreground">
                     Updated{" "}
                     {new Date(ipo.subscription.updatedAt).toLocaleString("en-IN", {
                       timeZone: "Asia/Kolkata",
@@ -407,18 +398,6 @@ export default async function IPODetailPage({ params }: PageProps) {
             {/* Add to calendar */}
             <AddToCalendar ipo={ipo} />
 
-            {/* CTA to multi-account apply */}
-            <Link
-              href={`/apply?ipo=${encodeURIComponent(ipo.id)}`}
-              className="flex items-center gap-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-3 transition-colors hover:bg-emerald-500/15"
-            >
-              <ClipboardCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-              <div>
-                <p className="text-sm font-medium text-foreground">Apply from all accounts</p>
-                <p className="text-[11px] text-muted-foreground">One flow for family PANs + UPI tracking</p>
-              </div>
-            </Link>
-
             {/* CTA to allotment checker */}
             <Link
               href={`/?ipo=${encodeURIComponent(ipo.name)}`}
@@ -436,7 +415,7 @@ export default async function IPODetailPage({ params }: PageProps) {
 
       <footer className="border-t border-border py-3">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-[10px] text-muted-foreground">© 2026 IPO Desk · GMP and grey-market figures are indicative, not investment advice.</p>
+          <p className="text-[11px] text-muted-foreground">© 2026 IPO Desk · GMP and grey-market figures are indicative, not investment advice.</p>
         </div>
       </footer>
     </div>

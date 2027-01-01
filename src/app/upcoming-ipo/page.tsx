@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import Link from "next/link";
+import { Header } from "@/components/common/Header";
 import { getCalendar } from "@/features/ipo-calendar/lib/calendar.service";
 import { siteUrl, currentYear } from "@/lib/siteConfig";
 
@@ -67,12 +68,20 @@ const breadcrumbSchema = {
   ],
 };
 
+/** "2027-01-07" → "7 Jan 2027" (IST calendar date). */
+function formatDay(iso: string): string {
+  const d = new Date(iso + "T00:00:00+05:30");
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+}
+
 function formatBand(band: { min: number; max: number }): string {
-  return band.min === band.max ? `Rs ${band.max}` : `Rs ${band.min}-${band.max}`;
+  return band.min === band.max ? `₹${band.max}` : `₹${band.min}-${band.max}`;
 }
 
 function formatCr(cr: number): string {
-  return `Rs ${cr.toLocaleString("en-IN")} Cr`;
+  return `₹${cr.toLocaleString("en-IN")} Cr`;
 }
 
 const HOW_TO_APPLY = [
@@ -153,33 +162,7 @@ export default async function UpcomingIpoPage() {
         />
       )}
 
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/95 backdrop-blur">
-        <div className="container mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 font-bold text-foreground">
-            IPO Desk
-          </Link>
-          <nav className="hidden items-center gap-4 text-sm sm:flex">
-            <Link
-              href="/calendar"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Calendar
-            </Link>
-            <Link
-              href="/ipo-gmp-today"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              GMP Today
-            </Link>
-            <Link
-              href="/"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Check Allotment
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex-1">
         {/* Hero */}
@@ -229,7 +212,7 @@ export default async function UpcomingIpoPage() {
               <h2 className="text-xl font-bold text-foreground mb-1">
                 IPOs Open Today
               </h2>
-              <p className="text-sm text-muted-foreground mb-5">
+              <p className="text-sm text-muted-foreground mb-5 max-w-prose">
                 These IPOs are currently accepting applications. Apply via your broker before the
                 close date.
               </p>
@@ -237,18 +220,18 @@ export default async function UpcomingIpoPage() {
                 <table className="w-full text-sm">
                   <thead className="border-b border-border bg-card">
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         IPO Name
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         Price Band
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         Lot Size
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">GMP</th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">Dates</th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">Board</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">GMP</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">Dates</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">Board</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -257,7 +240,7 @@ export default async function UpcomingIpoPage() {
                         key={ipo.id}
                         className="bg-background transition-colors hover:bg-card"
                       >
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <Link
                             href={`/ipo/${ipo.id}`}
                             className="font-medium text-primary hover:underline"
@@ -265,19 +248,19 @@ export default async function UpcomingIpoPage() {
                             {ipo.name}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                           {formatBand(ipo.priceBand)}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                           {ipo.lotSize} shares
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground" title={ipo.gmpUpdatedAt ? `Updated ${ipo.gmpUpdatedAt}` : undefined}>
-                          {ipo.gmp !== undefined ? `Rs ${ipo.gmp}${ipo.gmpPercent !== undefined ? ` (${ipo.gmpPercent}%)` : ""}` : "--"}
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground" title={ipo.gmpUpdatedAt ? `Updated ${ipo.gmpUpdatedAt}` : undefined}>
+                          {ipo.gmp !== undefined ? `₹${ipo.gmp}${ipo.gmpPercent !== undefined ? ` (${ipo.gmpPercent}%)` : ""}` : "—"}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
-                          {ipo.openDate} to {ipo.closeDate}
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                          {formatDay(ipo.openDate)} to {formatDay(ipo.closeDate)}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span
                             className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                               ipo.board === "mainboard"
@@ -294,7 +277,7 @@ export default async function UpcomingIpoPage() {
                 </table>
               </div>
               {ipoGuruCredit && (
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className="mt-2 text-xs text-muted-foreground max-w-prose">
                   <a href="https://www.ipoguru.in" target="_blank" rel="noopener" className="underline">
                     IPO Data By IPO Guru
                   </a>
@@ -307,29 +290,29 @@ export default async function UpcomingIpoPage() {
           {upcomingIpos.length > 0 && (
             <section>
               <h2 className="text-xl font-bold text-foreground mb-1">
-                Upcoming IPOs -- Opening Soon
+                Upcoming IPOs — Opening Soon
               </h2>
-              <p className="text-sm text-muted-foreground mb-5">
+              <p className="text-sm text-muted-foreground mb-5 max-w-prose">
                 These IPOs are confirmed or announced but not yet open for subscription.
               </p>
               <div className="overflow-x-auto rounded-lg border border-border">
                 <table className="w-full text-sm">
                   <thead className="border-b border-border bg-card">
                     <tr>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         IPO Name
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         Price Band
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         Lot Size
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">
                         Issue Size
                       </th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">Opens</th>
-                      <th className="px-4 py-3 text-left font-semibold text-foreground">Board</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">Opens</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-left font-semibold text-foreground">Board</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -338,7 +321,7 @@ export default async function UpcomingIpoPage() {
                         key={ipo.id}
                         className="bg-background transition-colors hover:bg-card"
                       >
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-3">
                           <Link
                             href={`/ipo/${ipo.id}`}
                             className="font-medium text-primary hover:underline"
@@ -346,17 +329,17 @@ export default async function UpcomingIpoPage() {
                             {ipo.name}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                           {formatBand(ipo.priceBand)}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                           {ipo.lotSize} shares
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                           {formatCr(ipo.issueSizeCr)}
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">{ipo.openDate}</td>
-                        <td className="px-4 py-3">
+                        <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDay(ipo.openDate)}</td>
+                        <td className="whitespace-nowrap px-4 py-3">
                           <span
                             className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                               ipo.board === "mainboard"
@@ -377,7 +360,7 @@ export default async function UpcomingIpoPage() {
 
           {openIpos.length === 0 && upcomingIpos.length === 0 && (
             <div className="rounded-lg border border-border bg-card p-8 text-center">
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground max-w-prose">
                 No upcoming IPOs found at this time. Check back soon or visit the{" "}
                 <Link href="/calendar" className="text-primary hover:underline">
                   full IPO Calendar
@@ -399,7 +382,7 @@ export default async function UpcomingIpoPage() {
                     {item.step}
                   </div>
                   <p className="font-medium text-foreground text-sm">{item.title}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{item.desc}</p>
+                  <p className="mt-1 text-xs text-muted-foreground max-w-prose">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -430,8 +413,8 @@ export default async function UpcomingIpoPage() {
 
       <footer className="border-t border-border py-3">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-[10px] text-muted-foreground">
-            &copy; 2026 IPO Desk (IPODESK) &mdash; IPO data is for informational purposes only, not
+          <p className="text-[11px] text-muted-foreground max-w-prose">
+            &copy; {currentYear} IPO Desk (IPODESK) &mdash; IPO data is for informational purposes only, not
             investment advice.
           </p>
         </div>

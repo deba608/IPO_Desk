@@ -15,17 +15,8 @@ import { useWatchlist } from "@/hooks/useWatchlist";
 import { formatCrore, formatINR, formatDate, formatDateRange } from "../lib/format";
 import { AddToCalendarButton } from "./AddToCalendarButton";
 import { SubscriptionDetailsPopover } from "./SubscriptionDetailsPopover";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 const LIFECYCLE_CONFIG: Record<
   IPOLifecycle,
@@ -50,7 +41,7 @@ export const LIST_MIN_WIDTH = "";
 
 /** Column header row for the list view — desktop only (mobile rows are cards). */
 export function IPOCalendarListHeader() {
-  const cell = "text-[10px] font-medium uppercase tracking-wide text-muted-foreground";
+  const cell = "text-[11px] font-medium uppercase tracking-wide text-muted-foreground";
   return (
     <div
       className={cn(
@@ -78,7 +69,7 @@ export function IPOCalendarListHeader() {
 function MobileStat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-[9px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
       <div className="truncate text-xs font-medium text-foreground">{children}</div>
     </div>
   );
@@ -122,7 +113,7 @@ export function IPOCalendarListRow({ ipo }: { ipo: CalendarIPOWithStatus }) {
   const statusBadge = (
     <Badge variant={status.variant} className="gap-1 px-1.5">
       <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
-      <span className="text-[10px]">{status.label}</span>
+      <span className="text-[11px]">{status.label}</span>
     </Badge>
   );
 
@@ -150,14 +141,14 @@ export function IPOCalendarListRow({ ipo }: { ipo: CalendarIPOWithStatus }) {
         <span className="text-xs font-semibold text-emerald-400">
           ₹{ipo.gmp}
           {ipo.gmpPercent !== undefined && (
-            <span className="ml-0.5 text-[10px] font-normal text-muted-foreground">
+            <span className="ml-0.5 text-[11px] font-normal text-muted-foreground">
               ({ipo.gmpPercent}%)
             </span>
           )}
         </span>
-        {ipo.gmpUpdatedAt && <span className="text-[10px] text-muted-foreground">As of {new Date(ipo.gmpUpdatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</span>}
+        {ipo.gmpUpdatedAt && <span suppressHydrationWarning className="text-[11px] text-muted-foreground">As of {new Date(ipo.gmpUpdatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST</span>}
         {ipo.gmpMin !== undefined && ipo.gmpMax !== undefined && (
-          <span className="text-[10px] font-normal text-muted-foreground">
+          <span className="text-[11px] font-normal text-muted-foreground">
             ₹{ipo.gmpMin}–{ipo.gmpMax}
           </span>
         )}
@@ -227,7 +218,7 @@ export function IPOCalendarListRow({ ipo }: { ipo: CalendarIPOWithStatus }) {
             <div className="mt-0.5 flex items-center gap-1.5">
               <Badge
                 variant={ipo.board === "mainboard" ? "default" : "outline"}
-                className="shrink-0 text-[9px]"
+                className="shrink-0 text-[11px]"
               >
                 {ipo.board === "mainboard" ? "Main" : "SME"}
               </Badge>
@@ -272,7 +263,7 @@ export function IPOCalendarListRow({ ipo }: { ipo: CalendarIPOWithStatus }) {
           <div className="flex items-center gap-1.5">
             <Badge
               variant={ipo.board === "mainboard" ? "default" : "outline"}
-              className="shrink-0 text-[10px]"
+              className="shrink-0 text-[11px]"
             >
               {ipo.board === "mainboard" ? "Main" : "SME"}
             </Badge>

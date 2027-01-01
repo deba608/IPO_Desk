@@ -254,8 +254,6 @@ Every registrar implements the same `RegistrarAdapter` interface (`src/registrar
 | **Link Intime (legacy key)** | Same MUFG portal family (back-compat key) | Same portal |
 | **Bigshare** | HTML `<select>` scrape (`IPO_Status.html` + mirrors) | `POST /Data.aspx/FetchIpodetails` — no CAPTCHA token; shared 429 cooldown + mirror fallback |
 | **Skyline** | IPO `<select>` list scrape | 2-step session POST (CSRF token + search), no CAPTCHA |
-When IPO Guru serves the calendar, GMP is merged in from InvestorGain (matched by IPO id, then by name), and every page that shows the data carries the required **IPO Data By IPO Guru** link to https://www.ipoguru.in.
-
 | **Purva Sharegistry** | Django IPO query page | Django CSRF session flow, PAN mode |
 | **Maashitla** | `GET /api/public-issue/companies` (public OpenAPI JSON) | `GET /api/public-issue/search?company_name=&pan=` (`404` = `not_found`) |
 | **Integrated Registry (IRMS)** | ASP.NET WebMethods (`/IRMS_V2/IPO.aspx`) | `POST …/SearchOnPan` |
@@ -267,6 +265,8 @@ When IPO Guru serves the calendar, GMP is merged in from InvestorGain (matched b
 ## Calendar Data Providers
 
 Tried in priority order; first to return data wins. If all live sources fail, curated seed keeps the calendar non-empty.
+
+When IPO Guru serves the calendar, GMP is merged in from InvestorGain (matched by IPO id, then by name), and every page that shows the data carries the required **IPO Data By IPO Guru** link to https://www.ipoguru.in.
 
 | Provider | API key | Data |
 |---|---|---|

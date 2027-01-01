@@ -5,7 +5,7 @@ import { Header } from "@/components/common/Header";
 import { siteUrl, currentYear } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
-  title: "IPO GMP Today -- Live Grey Market Premium for All Indian IPOs",
+  title: "IPO GMP Today — Live Grey Market Premium for All Indian IPOs",
   description:
     "Track live IPO Grey Market Premium (GMP) for all mainboard and SME IPOs in India. Understand GMP meaning, how to interpret it, and see estimated listing prices on IPO Desk (IPODESK).",
   keywords: [
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "IPO GMP Today -- Live Grey Market Premium | IPO Desk",
+    title: "IPO GMP Today — Live Grey Market Premium | IPO Desk",
     description:
       "Live IPO GMP for all mainboard and SME IPOs. See estimated listing price, GMP %, and historical trend.",
     url: `${siteUrl}/ipo-gmp-today`,
@@ -39,13 +39,13 @@ export const metadata: Metadata = {
         url: `${siteUrl}/og-banner.jpg`,
         width: 1200,
         height: 630,
-        alt: "IPO GMP Today -- IPO Desk",
+        alt: "IPO GMP Today — IPO Desk",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "IPO GMP Today -- Live Grey Market Premium | IPODESK",
+    title: "IPO GMP Today — Live Grey Market Premium | IPODESK",
     description: "Track live IPO GMP and estimated listing prices for all Indian IPOs.",
     images: [`${siteUrl}/og-banner.jpg`],
   },
@@ -67,7 +67,7 @@ const faqItems = [
   },
   {
     q: "How is estimated listing price calculated from GMP?",
-    a: "Estimated listing price = Issue price (upper end of price band) + GMP. For example, if an IPO has a price band of Rs 100-110 and a GMP of Rs 50, the estimated listing price is Rs 160 (a 45% listing gain).",
+    a: "Estimated listing price = Issue price (upper end of price band) + GMP. For example, if an IPO has a price band of ₹100-110 and a GMP of ₹50, the estimated listing price is ₹160 (a 45% listing gain).",
   },
   {
     q: "Is IPO GMP reliable for predicting listing gains?",
@@ -103,33 +103,7 @@ export default function IpoGmpTodayPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <header className="sticky top-0 z-50 border-b border-border/40 bg-background/95 backdrop-blur">
-        <div className="container mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 font-bold text-foreground">
-            IPO Desk
-          </Link>
-          <nav className="hidden items-center gap-4 text-sm sm:flex">
-            <Link
-              href="/calendar"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Calendar
-            </Link>
-            <Link
-              href="/upcoming-ipo"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Upcoming IPOs
-            </Link>
-            <Link
-              href="/"
-              className="text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Check Allotment
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex-1">
         {/* Hero */}
@@ -179,15 +153,15 @@ export default function IpoGmpTodayPage() {
               <h2 className="text-xl font-bold text-foreground mb-4">
                 What is IPO GMP (Grey Market Premium)?
               </h2>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground max-w-prose">
                 IPO GMP, or Grey Market Premium, is the unofficial premium at which IPO shares trade
                 in the informal grey market{" "}
                 <strong className="text-foreground">before their official listing</strong> on NSE or
                 BSE. The grey market is not regulated by SEBI.
               </p>
-              <p className="mt-3 text-muted-foreground">
-                A <strong className="text-foreground">positive GMP</strong> (e.g. Rs 80 premium on a
-                Rs 400 issue) indicates the grey market expects shares to list at Rs 480 &mdash; a
+              <p className="mt-3 text-muted-foreground max-w-prose">
+                A <strong className="text-foreground">positive GMP</strong> (e.g. ₹80 premium on a
+                ₹400 issue) indicates the grey market expects shares to list at ₹480 &mdash; a
                 20% listing gain. A{" "}
                 <strong className="text-foreground">negative or zero GMP</strong> suggests weak
                 demand and potential listing below issue price.
@@ -202,12 +176,12 @@ export default function IpoGmpTodayPage() {
                 <p className="text-sm font-mono text-foreground">
                   Estimated Listing Price = Issue Price (Cap) + GMP
                 </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Example: Price band Rs 300-320, GMP = Rs 50 &rarr; Estimated listing = Rs 370
+                <p className="mt-2 text-sm text-muted-foreground max-w-prose">
+                  Example: Price band ₹300-320, GMP = ₹50 &rarr; Estimated listing = ₹370
                   (15.6% gain)
                 </p>
               </div>
-              <p className="mt-3 text-muted-foreground">
+              <p className="mt-3 text-muted-foreground max-w-prose">
                 The GMP percentage is calculated as:{" "}
                 <code className="text-xs bg-muted px-1 rounded">(GMP / Cap Price) x 100</code>
               </p>
@@ -217,7 +191,7 @@ export default function IpoGmpTodayPage() {
               <h2 className="text-xl font-bold text-foreground mb-4">
                 Where to Track Live IPO GMP
               </h2>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground max-w-prose">
                 IPO Desk (IPODESK) tracks live GMP for all active IPOs on the{" "}
                 <Link href="/calendar" className="text-primary hover:underline">
                   IPO Calendar page
@@ -236,7 +210,7 @@ export default function IpoGmpTodayPage() {
               <h2 className="text-xl font-bold text-foreground mb-4">Is GMP Reliable?</h2>
               <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
                 <p className="text-sm text-amber-400 font-medium mb-1">Important Disclaimer</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground max-w-prose">
                   GMP is <strong className="text-foreground">indicative only</strong> and not a
                   guarantee of listing performance. It reflects grey-market sentiment which may not
                   align with actual market conditions on listing day. Do not make investment
@@ -261,7 +235,7 @@ export default function IpoGmpTodayPage() {
                         +
                       </span>
                     </summary>
-                    <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{item.a}</p>
+                    <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-prose">{item.a}</p>
                   </details>
                 ))}
               </div>
@@ -269,7 +243,7 @@ export default function IpoGmpTodayPage() {
 
             <section className="rounded-xl border border-primary/20 bg-primary/5 p-6 text-center">
               <h2 className="text-lg font-bold text-foreground">See Live IPO GMP Now</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <p className="mt-2 text-sm text-muted-foreground max-w-prose">
                 All current IPOs with live GMP and estimated listing prices &mdash; updated daily.
               </p>
               <Link
@@ -285,8 +259,8 @@ export default function IpoGmpTodayPage() {
 
       <footer className="border-t border-border py-3">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-[10px] text-muted-foreground">
-            &copy; 2026 IPO Desk (IPODESK) &mdash; GMP figures are indicative, not investment
+          <p className="text-[11px] text-muted-foreground max-w-prose">
+            &copy; {currentYear} IPO Desk (IPODESK) &mdash; GMP figures are indicative, not investment
             advice.
           </p>
         </div>

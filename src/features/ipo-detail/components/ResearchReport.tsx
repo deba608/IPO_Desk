@@ -82,7 +82,7 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
   return (
     <div className="space-y-4">
       {/* Verdict banner */}
-      <div className={`rounded-xl border ${colors.bg} p-4`}>
+      <div className={`rounded-xl ${colors.bg} p-4`}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Rule-based verdict</p>
@@ -91,7 +91,7 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Overall Score</p>
             <p className={`text-2xl font-bold ${colors.text}`}>{report.overallScore}</p>
-            <p className="text-[10px] text-muted-foreground">/ 100</p>
+            <p className="text-[11px] text-muted-foreground">/ 100</p>
           </div>
         </div>
         {report.overallScore !== undefined && (
@@ -103,7 +103,8 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
           const scoredSections = report.sections.filter((s) => s.score !== undefined);
           if (scoredSections.length < 2) return null;
           const radarData = scoredSections.map((s) => ({
-            category: s.title.length > 14 ? s.title.slice(0, 13) + "…" : s.title,
+            // One word fits the radar without truncation ("Market Sentiment" → "Sentiment").
+            category: s.title.replace(/^Market\s+/i, "").split(/\s+/)[0],
             score: s.score!,
             fullMark: s.maxScore!,
           }));
@@ -138,17 +139,19 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
       <Separator />
 
       {/* Sections */}
+      <div className="divide-y divide-border">
       {report.sections.map((section) => (
-        <div key={section.title} className="rounded-lg border border-border">
+        <div key={section.title}>
           <button
             onClick={() => toggleSection(section.title)}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50"
+            aria-expanded={expandedSections.has(section.title)}
+            className="flex w-full items-center justify-between gap-3 px-1 py-3 text-left transition-colors hover:bg-accent/50"
           >
             <div className="flex items-center gap-2.5">
               <SectionIcon title={section.title} />
               <span className="text-sm font-medium text-foreground">{section.title}</span>
               {section.score !== undefined && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-[11px]">
                   {section.score}/{section.maxScore}
                 </Badge>
               )}
@@ -160,12 +163,12 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
             )}
           </button>
           {expandedSections.has(section.title) && (
-            <div className="border-t border-border px-4 py-3">
+            <div className="px-1 pb-3">
               <p className="text-sm leading-relaxed text-muted-foreground">{section.content}</p>
               {section.score !== undefined && section.maxScore && (
                 <div className="mt-2 flex items-center gap-2">
                   <Progress value={(section.score / section.maxScore) * 100} className="h-1" />
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {section.score}/{section.maxScore}
                   </span>
                 </div>
@@ -173,12 +176,13 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
             </div>
           )}
         </div>
-      ))}
+        ))}
+      </div>
 
       {/* Disclaimer */}
       <div className="flex items-start gap-2 rounded-lg bg-amber-500/5 p-3">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-        <p className="text-[10px] leading-relaxed text-muted-foreground">{report.disclaimer}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{report.disclaimer}</p>
       </div>
     </div>
   );

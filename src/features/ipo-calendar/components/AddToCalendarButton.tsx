@@ -96,7 +96,7 @@ export function AddToCalendarButton({ ipo, variant = "icon" }: AddToCalendarButt
 
           {/* Quick links to Google Calendar */}
           <div className="h-px bg-slate-800 my-1" />
-          <p className="text-[10px] text-slate-500 font-semibold px-2 mb-1 uppercase tracking-wider">
+          <p className="text-[11px] text-slate-500 font-semibold px-2 mb-1 uppercase tracking-wider">
             Add to Google Calendar
           </p>
 

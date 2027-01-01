@@ -160,7 +160,7 @@ export function AllotmentOdds({
         {/* Secondary stats */}
         <div className="mt-3 grid grid-cols-2 gap-2 [&>*]:min-w-0">
           <div className="rounded-md bg-background/60 px-2.5 py-1.5">
-            <p className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <p className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-muted-foreground">
               <Target className="h-3 w-3" /> Expected lots
             </p>
             <p className="text-sm font-semibold tabular-nums">
@@ -168,7 +168,7 @@ export function AllotmentOdds({
             </p>
           </div>
           <div className="rounded-md bg-background/60 px-2.5 py-1.5">
-            <p className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
+            <p className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-muted-foreground">
               <Wallet className="h-3 w-3" /> Capital needed
             </p>
             <p className="text-sm font-semibold tabular-nums">
@@ -193,7 +193,7 @@ export function AllotmentOdds({
         </p>
       )}
 
-      <p className="text-[10px] leading-relaxed text-muted-foreground/80">
+      <p className="text-[11px] leading-relaxed text-muted-foreground/80">
         Estimate from the retail lottery model (~1 ÷ subscription per
         application). Actual registrar allotment rounds to whole lots and may
         differ. Each application must use a distinct PAN.

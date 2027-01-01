@@ -116,7 +116,7 @@ export function SubscriptionDetailsPopover({ subscription, trigger }: Subscripti
         </div>
 
         {updatedAt && (
-          <div className="flex items-center gap-1 mt-3 pt-2 border-t border-slate-800 text-[10px] text-slate-500">
+          <div className="flex items-center gap-1 mt-3 pt-2 border-t border-slate-800 text-[11px] text-slate-500">
             <Clock className="h-3 w-3" />
             <span>
               Updated{" "}

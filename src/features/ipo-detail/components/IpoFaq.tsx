@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
 import { CalendarIPOWithStatus } from "@/types/calendar.types";
 import { formatINR } from "@/features/ipo-calendar/lib/format";
+import { registrarLabel } from "@/lib/registrar-labels";
 
 interface Props {
   ipo: CalendarIPOWithStatus;
@@ -23,7 +24,7 @@ export function IpoFaq({ ipo }: Props) {
     },
     {
       q: `Who is the registrar for this IPO and how do I check allotment?`,
-      a: `The designated registrar is ${ipo.registrar.toUpperCase()}. Once the basis of allotment is finalized on ${ipo.allotmentDate || "the allotment date"}, you can verify status directly on IPODesk's Allotment Checker using your PAN number.`,
+      a: `The designated registrar is ${registrarLabel(ipo.registrar)}. Once the basis of allotment is finalized on ${ipo.allotmentDate || "the allotment date"}, you can verify status directly on IPODesk's Allotment Checker using your PAN number.`,
     },
     {
       q: `How is allotment calculated in case of retail oversubscription?`,

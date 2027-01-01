@@ -181,7 +181,7 @@ export function CheckerTabs({
               <Icon className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110 group-data-[state=active]:scale-110" />
               <span className="text-[11px] sm:text-xs md:text-sm">{label}</span>
               {value === "profiles" && profiles.length > 0 && (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary/20 px-1 text-[9px] font-bold text-primary sm:ml-0.5">
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary/20 px-1 text-[11px] font-bold text-primary sm:ml-0.5">
                   {profiles.length}
                 </span>
               )}

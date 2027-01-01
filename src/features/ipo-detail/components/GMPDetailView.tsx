@@ -222,7 +222,7 @@ export function GMPDetailView({
             </span>
             {gmpMin !== undefined && gmpMax !== undefined && (
               <span
-                className="ml-1 text-[10px] text-white/30"
+                className="ml-1 text-[11px] text-white/30"
                 title="Live grey-market seller (↓) / buyer (↑) rate"
               >
                 ({fmtINR(gmpMin)}↓ / {fmtINR(gmpMax)}↑)
@@ -251,7 +251,7 @@ export function GMPDetailView({
         {/* View toggle + day count + range filter */}
         <div className="flex items-center gap-1.5">
           {gmpUpdatedAt && (
-            <span className="hidden text-[9px] text-white/20 sm:inline">
+            <span className="hidden text-[11px] text-white/20 sm:inline">
               {new Date(gmpUpdatedAt).toLocaleString("en-IN", {
                 timeZone: "Asia/Kolkata",
                 day: "2-digit",
@@ -269,7 +269,7 @@ export function GMPDetailView({
                 <button
                   key={String(r)}
                   onClick={() => setRangeFilter(r)}
-                  className={`rounded-[5px] px-1.5 py-0.5 text-[9px] transition-all ${
+                  className={`rounded-[5px] px-1.5 py-0.5 text-[11px] transition-all ${
                     rangeFilter === r
                       ? "bg-primary/15 text-primary"
                       : "text-white/25 hover:text-white/45"
@@ -281,7 +281,7 @@ export function GMPDetailView({
             </div>
           )}
 
-          <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-1.5 py-px text-[9px] tabular-nums text-white/25">
+          <span className="rounded-full border border-white/[0.06] bg-white/[0.03] px-1.5 py-px text-[11px] tabular-nums text-white/25">
             {tableData.length}d
           </span>
           {data.length >= 2 && (
@@ -440,7 +440,7 @@ export function GMPDetailView({
 
                     {/* Change */}
                     <span
-                      className={`text-[10px] tabular-nums ${
+                      className={`text-[11px] tabular-nums ${
                         change === null
                           ? "text-white/12"
                           : change > 0

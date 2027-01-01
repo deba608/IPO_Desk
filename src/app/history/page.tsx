@@ -17,17 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCheckHistory } from "@/hooks/useCheckHistory";
 import { toast } from "sonner";
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
 
 export default function HistoryPage() {
   const { entries, remove, clear, hydrated } = useCheckHistory();
