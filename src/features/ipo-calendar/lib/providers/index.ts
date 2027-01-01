@@ -114,6 +114,20 @@ function parseDay(day: string | undefined): Date | null {
 
 type PersistClient = Awaited<ReturnType<typeof getPrisma>>;
 
+type DbStatus = "pending" | "open" | "closed" | "listed";
+
+/**
+ * DB status from the IPO's dates on the IST day `today` (yyyy-mm-dd), same
+ * rules as the calendar's lifecycle. Rows used to be created "open" and
+ * never updated.
+ */
+export function statusForDay(ipo: Pick<CalendarIPO, "openDate" | "closeDate" | "listingDate">, today: string): DbStatus {
+  if (ipo.listingDate && today >= ipo.listingDate) return "listed";
+  if (today < ipo.openDate) return "pending";
+  if (today > ipo.closeDate) return "closed";
+  return "open";
+}
+
 async function persistOne(
   prisma: PersistClient,
   ipo: CalendarIPO,
@@ -141,11 +155,12 @@ async function persistOne(
     listingDate: parseDay(ipo.listingDate),
     exchanges: ipo.exchanges,
     leadManagers: ipo.leadManagers,
+    status: statusForDay(ipo, today),
   };
   const dbIpo = await prisma.ipo.upsert({
     where: { slug: ipo.id },
     update: fields,
-    create: { slug: ipo.id, ...fields, status: "open" },
+    create: { slug: ipo.id, ...fields },
   });
 
   // One snapshot row per IPO per IST calendar day: create the day's row

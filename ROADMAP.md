@@ -72,7 +72,7 @@ Replace in-memory caches with a real database for persistence, history, and quer
 - [x] Auto-persist calendar IPO data + GMP snapshots to DB when available
 - [x] GMP history route reads from DB when available, falls back to demo data
 - [x] `DATABASE_URL` in `.env.example` (optional — app works without DB)
-- [x] Cron `/api/cron/sync-ipos` now also runs `loadCatalogue(force)` so GMP/subscription snapshots persist on schedule (every 6h)
+- [x] Cron `/api/cron/sync-ipos` now also runs `loadCatalogue(force)` so GMP/subscription snapshots persist on schedule (daily at 00:00 UTC, per `vercel.json`; Hobby plans allow only daily crons)
 
 ---
 

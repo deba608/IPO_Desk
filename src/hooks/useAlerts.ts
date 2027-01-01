@@ -18,16 +18,23 @@ const STORAGE_KEY = "ipodesk:alerts";
 const DEVICE_KEY = "ipodesk:device-id";
 const CHANGE_EVENT = "ipodesk:alerts-change";
 
+/** 128-bit random id from the Web Crypto API, URL-safe. */
+function newDeviceId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /** Stable anonymous device id for the server alerts API (x-device-id). */
 export function getDeviceId(): string {
   if (typeof window === "undefined") return "";
   try {
     let id = localStorage.getItem(DEVICE_KEY);
     if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
-      id =
-        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-          ? crypto.randomUUID()
-          : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      // The device id is the only thing scoping anonymous alerts (and what
+      // /api/alerts/link moves to an account), so it must be unguessable:
+      // never fall back to Date.now()/Math.random().
+      id = newDeviceId();
       localStorage.setItem(DEVICE_KEY, id);
     }
     return id;

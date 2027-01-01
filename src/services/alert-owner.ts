@@ -8,6 +8,17 @@ import { checkDbAvailability, getPrisma } from "./db.service";
 
 export type AlertOwner = { userId: string } | { deviceId: string };
 
+// Per-instance memo of resolved users. Without it every alerts GET did a
+// user.upsert (a DB write) just to learn an id that never changes. Keyed on
+// the profile fields too, so a changed name/avatar is still written through.
+const USER_CACHE_TTL_MS = 10 * 60 * 1000;
+const USER_CACHE_MAX = 5000;
+const userStore = globalThis as unknown as {
+  __alertOwnerUsers?: Map<string, { id: string; at: number }>;
+};
+userStore.__alertOwnerUsers ??= new Map();
+const userCache = userStore.__alertOwnerUsers;
+
 /** Create the user row on first authenticated use. Null when DB is absent. */
 export async function ensureUser(
   email: string,
@@ -15,6 +26,9 @@ export async function ensureUser(
   avatarUrl?: string | null
 ): Promise<string | null> {
   if (!checkDbAvailability()) return null;
+  const cacheKey = JSON.stringify([email, name ?? null, avatarUrl ?? null]);
+  const hit = userCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < USER_CACHE_TTL_MS) return hit.id;
   try {
     const prisma = await getPrisma();
     const user = await prisma.user.upsert({
@@ -23,6 +37,8 @@ export async function ensureUser(
       create: { email, name: name ?? undefined, avatarUrl: avatarUrl ?? undefined },
       select: { id: true },
     });
+    if (userCache.size >= USER_CACHE_MAX) userCache.clear();
+    userCache.set(cacheKey, { id: user.id, at: Date.now() });
     return user.id;
   } catch {
     return null;

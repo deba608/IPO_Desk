@@ -59,6 +59,8 @@ function downloadCsv(filename: string, header: string[], rows: string[][]): void
 export function ScanResultsDashboard({ results, onCheckAgain }: { results: ScanResponse; onCheckAgain?: () => void }) {
   const { iposWithAllotment, totalAllotted, scanned, ipos, errors, pansChecked } =
     results;
+  // Older cached responses may lack the field.
+  const incomplete = results.incomplete ?? 0;
   const [isSharing, setIsSharing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [visibleCards, setVisibleCards] = useState(CARDS_PER_PAGE);
@@ -210,6 +212,15 @@ export function ScanResultsDashboard({ results, onCheckAgain }: { results: ScanR
           <AlertCircle className="h-3.5 w-3.5" />
           {errors} check{errors === 1 ? "" : "s"} failed and were skipped — some
           registrars may be temporarily unavailable.
+        </p>
+      )}
+
+      {incomplete > 0 && (
+        <p className="flex items-center gap-2 text-xs text-amber-400">
+          <AlertCircle className="h-3.5 w-3.5" />
+          {incomplete} of {scanned} IPO{scanned === 1 ? "" : "s"} didn&apos;t finish in
+          time. Results above are partial — check those IPOs one at a time, or
+          scan fewer PANs.
         </p>
       )}
 

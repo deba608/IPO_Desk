@@ -34,7 +34,7 @@ const REGISTRARS_LIST: RegistrarMeta[] = [
   {
     name: "Bigshare Services",
     code: "bigshare",
-    type: "Session-Token Captcha Scraper",
+    type: "Status Page Scraper + JSON Allotment API",
   },
   {
     name: "MUFG Intime (formerly Link Intime)",

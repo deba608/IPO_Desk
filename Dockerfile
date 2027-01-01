@@ -1,17 +1,12 @@
 # syntax=docker/dockerfile:1
 
-# Node base plus Python + ddddocr for Bigshare CAPTCHA solving
-# (Debian slim so ddddocr ships binary wheels; Alpine/musl would need a source build).
+# Node base (Debian slim). No Python: the Bigshare CAPTCHA solver is gone.
 FROM node:20-slim AS base
 WORKDIR /app
 
-# Python kept for ops tooling only (OCR now runs via the OCR.Space HTTPS API).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 \
-    python3-pip \
     ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && pip3 install --no-cache-dir --break-system-packages ddddocr==5.4.6 pillow==11.3.0
+    && rm -rf /var/lib/apt/lists/*
 
 FROM base AS deps
 COPY package.json package-lock.json ./
