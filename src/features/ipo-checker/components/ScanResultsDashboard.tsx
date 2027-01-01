@@ -23,17 +23,7 @@ import { usePanLabels } from "@/hooks/usePanLabels";
 import { shareResultCard } from "../lib/shareCard";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-
-const REGISTRAR_LABELS: Record<string, string> = {
-  kfintech: "KFintech",
-  mufg: "MUFG Intime",
-  linkintime: "Link Intime",
-  bigshare: "Bigshare",
-  integratedregistry: "Integrated Registry",
-  skyline: "Skyline",
-  purva: "Purva Sharegistry",
-  maashitla: "Maashitla",
-};
+import { REGISTRAR_LABELS } from "@/lib/registrar-labels";
 
 const CARDS_PER_PAGE = 10;
 const ROWS_PER_CARD = 20;
