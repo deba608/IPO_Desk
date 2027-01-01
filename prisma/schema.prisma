@@ -204,3 +204,14 @@ model WatchlistEntry {
   @@index([userId])
   @@index([ipoId])
 }
+
+// Fixed-window rate-limit counters shared by every app instance (the old
+// in-memory Map was per instance, so limits barely applied on serverless).
+// One row per "<route>:<client ip>" key; expired rows are pruned by the cron.
+// Created UNLOGGED in the migration: counters are disposable, and skipping
+// the WAL makes the per-request upsert cheaper.
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+}
