@@ -42,6 +42,31 @@ function summarizeResults(results: AllotmentResult[]): CheckResponse["summary"] 
   };
 }
 
+/**
+ * Parse a JSON API response. A platform error page (e.g. an HTML 504 from
+ * the host) is not JSON: turn it into a readable error instead of a raw
+ * "Unexpected token <" parse failure.
+ */
+async function readJson<T>(response: Response): Promise<T> {
+  try {
+    return (await response.json()) as T;
+  } catch {
+    if (response.status === 504 || response.status === 502) {
+      throw new Error("The server took too long. Try again with fewer PANs.");
+    }
+    throw new Error(`Unexpected server response (HTTP ${response.status}). Please try again.`);
+  }
+}
+
+/** Seconds from a registrar hint like "Please wait ~42s"; undefined if absent. */
+function waitHintSeconds(results: AllotmentResult[]): number | undefined {
+  for (const r of results) {
+    const m = r.error?.match(/wait ~(\d+)s/i);
+    if (m) return Number(m[1]);
+  }
+  return undefined;
+}
+
 async function fetchCheckInBatches(
   pans: string[],
   ipoClientId: string,
@@ -58,12 +83,15 @@ async function fetchCheckInBatches(
   let completed = 0;
 
   const runBatch = async (batch: string[]): Promise<void> => {
-    // Auto-retry once on rate-limit/timeout so a Bigshare 429 or 504 batch
-    // recovers silently instead of surfacing as per-PAN errors immediately.
+    // Retry once, but only when waiting can help:
+    // - 504 / network blips: a quick retry usually succeeds.
+    // - Registrar rate limit (e.g. Bigshare's 60s cooldown): wait out the
+    //   cooldown the server reports, then retry.
+    // Our own API's 429 is a per-minute window — a quick retry would just
+    // be refused again, so it fails the batch with a clear message instead.
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const isRetryableStatus = (s: number) => s === 429 || s === 504;
     const isRateLimitResults = (rs: AllotmentResult[]) =>
-      rs.length > 0 && rs.every((r) => r.status === "error" && /rate limit|timed out|429|504/i.test(r.error ?? ""));
+      rs.length > 0 && rs.every((r) => r.status === "error" && /rate limit/i.test(r.error ?? ""));
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const response = await fetch("/api/check", {
@@ -72,21 +100,27 @@ async function fetchCheckInBatches(
           body: JSON.stringify({ pans: batch, ipoClientId }),
         });
         if (!response.ok) {
-          const errBody = (await response
-            .json()
-            .catch(() => null)) as { error?: string } | null;
+          const errBody = await readJson<{ error?: string }>(response).catch(() => null);
+          if (response.status === 429) {
+            throw new Error("Too many requests. Wait a minute, then retry the failed PANs.");
+          }
           const msg = errBody?.error ?? "Check failed";
-          if (attempt === 0 && (isRetryableStatus(response.status) || /rate limit|timed out/i.test(msg))) {
-            toast.message("Rate-limited — retrying batch…", { id: "bigshare-retry" });
+          if (attempt === 0 && (response.status === 504 || /timed out/i.test(msg))) {
+            toast.message("Server busy — retrying batch…", { id: "batch-retry" });
             await sleep(1500);
             continue;
           }
           throw new Error(msg);
         }
-        const data = (await response.json()) as CheckResponse;
+        const data = await readJson<CheckResponse>(response);
         if (attempt === 0 && isRateLimitResults(data.results)) {
-          toast.message("Rate-limited — retrying batch…", { id: "bigshare-retry" });
-          await sleep(2000);
+          // Wait out the registrar's cooldown (capped), then retry once.
+          const waitSec = Math.min(waitHintSeconds(data.results) ?? 30, 65);
+          toast.message(`Registrar rate limit — retrying in ${waitSec}s…`, {
+            id: "batch-retry",
+            duration: waitSec * 1000,
+          });
+          await sleep(waitSec * 1000 + 500);
           continue;
         }
         merged.push(...data.results);
@@ -96,7 +130,7 @@ async function fetchCheckInBatches(
       } catch (error: unknown) {
         if (attempt === 0) {
           const msg0 = error instanceof Error ? error.message : "Check failed";
-          if (/rate limit|timed out|429|504|failed to fetch|network/i.test(msg0)) {
+          if (/timed out|took too long|failed to fetch|network/i.test(msg0)) {
             await sleep(1500);
             continue;
           }
@@ -227,11 +261,11 @@ export default function Home() {
           setProgress(100);
 
           if (!response.ok) {
-            const err = await response.json();
+            const err = await readJson<{ error?: string }>(response);
             throw new Error(err.error ?? "Check failed");
           }
 
-          data = await response.json();
+          data = await readJson<CheckResponse | ScanResponse>(response);
         }
 
         if (scanMode) {

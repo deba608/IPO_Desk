@@ -23,5 +23,6 @@ export interface IPO {
 export interface IPOListResponse {
   ipos: IPO[];
   total: number;
-  lastUpdated: string;
+  /** ISO time of the last successful registrar sync; null if none yet. */
+  lastUpdated: string | null;
 }
