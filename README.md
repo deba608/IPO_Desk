@@ -4,7 +4,7 @@
 
 # IPO Desk
 
-**One dashboard for the Indian primary market — allotment status, live IPO calendar, GMP, subscription data, family bid checklist, and strategy backtests.**
+**One dashboard for the Indian primary market — allotment status, live IPO calendar, GMP, subscription data, and strategy backtests.**
 
 [![CI](https://github.com/deba608/IPO_Desk/actions/workflows/ci.yml/badge.svg)](https://github.com/deba608/IPO_Desk/actions/workflows/ci.yml)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -27,11 +27,11 @@
 
 ## Overview
 
-Check IPO allotment status for single or multiple PANs instantly. Track the IPO calendar, analyse GMP, view subscription data, manage check history, coordinate family bids with a checklist, and backtest IPO strategies — all in one dark-themed dashboard.
+Check IPO allotment status for single or multiple PANs instantly. Track the IPO calendar, analyse GMP, view subscription data, manage check history, and backtest IPO strategies — all in one dark-themed dashboard.
 
 All IPO data is discovered **dynamically from registrar APIs** — no hardcoded lists. The calendar uses live provider data (IPO Guru API v3 for IPO facts, InvestorGain for GMP, NSE as a backup) with curated sample fallback.
 
-It is built for retail investors running bids across several family accounts: the checker does the bulk work, the calendar tracks the pipeline, the family checklist coordinates who applies with which broker and UPI mandate, and the backtest engine tests whether a GMP or subscription filter would have helped.
+It is built for retail investors running bids across several family accounts: the checker does the bulk work, the calendar tracks the pipeline, and the backtest engine tests whether a GMP or subscription filter would have helped.
 
 | | |
 |---|---|
@@ -82,11 +82,6 @@ Captured on the live deployment at [ipo-desk.vercel.app](https://ipo-desk.vercel
   </tr>
 </table>
 
-<p align="center">
-  <img src="public/screenshots/apply.png" alt="Family bid checklist" width="70%" />
-  <br /><sub><b>Family checklist</b> — account vault, lots, blocked amounts, and UPI mandate tracker</sub>
-</p>
-
 <sub>All screenshots come from the live deployment. Data is live registrar/provider data, or sample data where the UI labels it as such.</sub>
 
 ---
@@ -112,12 +107,6 @@ Captured on the live deployment at [ipo-desk.vercel.app](https://ipo-desk.vercel
 - Key stats (price band, lot size, issue size, min investment), subscription bars (QIB/NII/Retail/Total)
 - GMP analysis + Recharts trend chart, algorithmic **AI research report** (0–100 score, radar chart, verdict)
 - Visual timeline, issue details, `.ics` / Google Calendar export, per-IPO alert settings, deep-link to checker
-
-### Family Checklist (`/apply`)
-- **Account vault** (PANs, brokers, UPI IDs in browser localStorage — never sent to the server)
-- **Apply workspace** — pick an open IPO, set lots, tick who applies, see blocked amounts
-- Copy helpers (per-account + TSV for Excel/broker forms), broker deep-links, UPI mandate tracker
-- Guardrail: IPO Desk never places bids or moves money. One PAN = one bid (SEBI rule).
 
 ### Backtest (`/backtest`)
 - Strategy sliders (min GMP %, QIB/Retail/Total subscription, board, issue size) + 5 presets
@@ -218,7 +207,6 @@ docker compose up --build
 | `/` | Allotment checker (single/bulk/Excel, results dashboard, cross-IPO scan) |
 | `/calendar` | IPO calendar (lifecycle tabs, search, sort, watchlist) |
 | `/ipo/[id]` | IPO detail (stats, subscription, GMP, report, timeline, alerts) |
-| `/apply` | Family checklist (vault, workspace, mandate tracker) |
 | `/backtest` | Strategy backtesting engine + charts + CSV export |
 | `/history` | Check history (stats, entry list, remove/clear) |
 | `/ipo-allotment-check` | SEO guide: how to check allotment by PAN + FAQ schema |
@@ -300,7 +288,6 @@ src/
                          # alerts(+/link), health, logs,
                          # auth/[...nextauth], admin/otp/*, admin/sync, cron/sync-ipos
     admin/page.tsx       # Admin console (OTP-gated)
-    apply/page.tsx       # Family checklist
     backtest/page.tsx    # Backtesting workspace
     calendar/page.tsx    # IPO calendar
     history/page.tsx     # Check history
@@ -315,7 +302,6 @@ src/
     ipo-checker/         # CheckerTabs, IPOSelector, ResultsDashboard
     ipo-calendar/        # Calendar view, cards, providers, ICS utils
     ipo-detail/          # Subscription bars, timeline, research report
-    ipo-apply/           # Vault, workspace, checklist, broker links
     backtest/            # Workspace, strategy engine, historical dataset
   hooks/                 # useWatchlist, usePanLabels, useCheckHistory, useAlerts, …
   lib/                   # siteConfig.ts, prisma.ts, rate-limit.ts, utils.ts
@@ -371,11 +357,11 @@ App works without auth. Sign-in unlocks cross-device alert ownership + watchlist
 │                          Browser (Client)                               │
 │                                                                         │
 │  ┌─────────────┐  ┌──────────────┐  ┌────────────┐  ┌───────────────┐  │
-│  │  Checker UI │  │ Calendar /   │  │ Family     │  │  Backtest /   │  │
-│  │  (bulk/scan)│  │ IPO Detail   │  │ Checklist  │  │  History      │  │
+│  │  Checker UI │  │ Calendar /   │  │ GMP /      │  │  Backtest /   │  │
+│  │  (bulk/scan)│  │ IPO Detail   │  │ Upcoming   │  │  History      │  │
 │  └──────┬──────┘  └──────┬───────┘  └─────┬──────┘  └──────┬────────┘  │
 │         │                │                │                │           │
-│  localStorage (vault, labels, history, watchlist — never sent server)  │
+│  localStorage (labels, history, watchlist — never sent to server)    │
 └─────────┼────────────────┼────────────────┼────────────────┼───────────┘
           │  HTTPS          │                │                │
           ▼                ▼                ▼                ▼
@@ -517,7 +503,7 @@ POST /api/check { pans: ["ABCDE1234F"], ipoClientId: "bigshare-42" }
 ┌─────────────────────────────────────────────────┐
 │  BROWSER (untrusted)                            │
 │  • Never calls registrar APIs directly          │
-│  • Family vault stays in localStorage only      │
+│  • PAN labels stay in localStorage only         │
 │  • All user input re-validated server-side      │
 └──────────────────────┬──────────────────────────┘
                        │ HTTPS
@@ -559,7 +545,7 @@ See [plan.md](./plan.md) and [AUTH_PLAN.md](./AUTH_PLAN.md) for deeper design do
 | Area | Implementation |
 |---|---|
 | **Data boundary** | The browser never calls a registrar. All registrar traffic is server-side, behind route handlers. |
-| **Personal data** | The family vault (PANs, brokers, UPI IDs), PAN labels, watchlist, and check history live in `localStorage` only. No PAN is written to the database — the Prisma schema has no PAN column. |
+| **Personal data** | PAN labels, watchlist, and check history live in `localStorage` only. No PAN is written to the database — the Prisma schema has no PAN column. |
 | **Input validation** | Every API input is Zod-validated; failures return field-level `400` responses, never stack traces or upstream URLs. |
 | **Rate limiting** | Sliding-window, per-IP counters: 60 req/min on `/api/check`, 5 req/min on `/api/scan`. |
 | **Secret checks** | Bearer secrets compared in constant time (`crypto.timingSafeEqual` in `src/lib/server-secret.ts`). |
@@ -583,7 +569,7 @@ Yes. Every registrar and calendar endpoint it uses is public. Optional paid/quot
 <details>
 <summary><strong>Does it store my PAN anywhere?</strong></summary>
 
-Only in your own browser, and only if you save it to the family vault, PAN labels, or check history. Checks are processed in memory per request and no PAN column exists in the database.
+Only in your own browser, and only if you save it to PAN labels or check history. Checks are processed in memory per request and no PAN column exists in the database.
 
 </details>
 

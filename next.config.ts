@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
       "sonner",
     ],
   },
+  // The Family Checklist (/apply) was removed: send old links to the calendar.
+  async redirects() {
+    return [{ source: "/apply", destination: "/calendar", permanent: true }];
+  },
   async headers() {
     return [
       {

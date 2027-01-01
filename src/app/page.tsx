@@ -99,8 +99,7 @@ export default function HomePage() {
             <li><a href="/calendar">IPO Calendar {currentYear} — Upcoming &amp; Open IPOs</a></li>
             <li><a href="/ipo-allotment-check">How to Check IPO Allotment Status by PAN</a></li>
             <li><a href="/ipo-gmp-today">IPO GMP Today — Live Grey Market Premium</a></li>
-            <li><a href="/upcoming-ipo">Upcoming IPO India 2026 — Full Schedule</a></li>
-            <li><a href="/apply">Family IPO Checklist — Track Bids Across Accounts</a></li>
+            <li><a href="/upcoming-ipo">Upcoming IPO India {currentYear} — Full Schedule</a></li>
             <li><a href="/backtest">IPO Strategy Backtesting Engine</a></li>
           </ul>
         </nav>

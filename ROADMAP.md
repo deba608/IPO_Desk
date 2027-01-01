@@ -178,7 +178,7 @@ Allow users to build and test quantitative IPO selection strategies against hist
 
 ---
 
-## Phase 12 — Family Checklist (`/apply`) ← ✅ Done
+## Phase 12 — Family Checklist (`/apply`) ← ❌ Removed (January 2027; `/apply` redirects to `/calendar`)
 
 **Status:** ✅ Done
 

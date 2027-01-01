@@ -98,11 +98,6 @@ const HOW_TO_APPLY = [
   },
   {
     step: "5",
-    title: "Track with Family Checklist",
-    desc: "Use IPO Desk's Family Checklist to track applications across multiple PANs.",
-  },
-  {
-    step: "6",
     title: "Check Allotment",
     desc: "Once allotment is finalised, check your PAN status instantly on IPO Desk.",
   },
@@ -412,21 +407,21 @@ export default async function UpcomingIpoPage() {
 
           <section className="rounded-xl border border-primary/20 bg-primary/5 p-6 text-center">
             <h2 className="text-lg font-bold text-foreground">Never Miss an IPO</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Use the family checklist to track all your bids across multiple PANs and UPI IDs.
+            <p className="mt-2 text-sm text-muted-foreground max-w-prose">
+              Follow every opening date, price band and GMP in the live calendar, then check allotment by PAN.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               <Link
-                href="/apply"
+                href="/calendar"
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow transition-opacity hover:opacity-90"
               >
-                Family IPO Checklist
+                Full IPO Calendar
               </Link>
               <Link
-                href="/calendar"
+                href="/"
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/40"
               >
-                Full IPO Calendar
+                Check Allotment
               </Link>
             </div>
           </section>
