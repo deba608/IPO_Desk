@@ -7,6 +7,7 @@ import {
   getAllActiveIPOs,
   getLastSyncedAt,
 } from "./registrar-sync";
+import { REGISTRAR_REGISTRY } from "@/registrars/registry";
 
 export async function getActiveIPOs(forceRefresh = false): Promise<IPOListResponse> {
   const ipos = await getAllActiveIPOs(forceRefresh);
@@ -19,16 +20,29 @@ export async function getActiveIPOs(forceRefresh = false): Promise<IPOListRespon
 }
 
 // Negative cache: an id that isn't found even after a forced refresh is
-// remembered briefly so garbage ids can't trigger a full registrar re-scrape
-// on every request.
+// remembered briefly so the same garbage id can't re-trigger a scrape.
 const NEGATIVE_TTL_MS = 5 * 60 * 1000;
 const NEGATIVE_CACHE_MAX = 1000;
 
+// Global floor between miss-driven forced refreshes. The negative cache alone
+// is keyed per id, so a caller sending a new id on every request would force
+// a full re-scrape of every registrar each time. This caps it at one per
+// window no matter how many distinct ids miss.
+export const MISS_REFRESH_COOLDOWN_MS = 60 * 1000;
+
 const globalStore = globalThis as unknown as {
   __ipoNegativeCache?: Map<string, number>;
+  __ipoLastMissRefreshAt?: number;
 };
 globalStore.__ipoNegativeCache = globalStore.__ipoNegativeCache ?? new Map();
 const negativeCache = globalStore.__ipoNegativeCache;
+
+/** True when a namespaced id names a registrar we have no adapter for. */
+function hasUnknownRegistrarPrefix(id: string): boolean {
+  const dash = id.lastIndexOf("-");
+  if (dash <= 0) return false; // bare clientId — legacy form
+  return !(id.slice(0, dash) in REGISTRAR_REGISTRY);
+}
 
 /**
  * Resolve an IPO by its namespaced id (`${registrar}-${clientId}`, preferred)
@@ -46,15 +60,26 @@ export async function findIPO(idOrClientId: string): Promise<IPO | undefined> {
     return found;
   }
 
+  // An id for a registrar we don't support can never appear after a refresh.
+  if (hasUnknownRegistrarPrefix(idOrClientId)) return undefined;
+
   const missedAt = negativeCache.get(idOrClientId);
   if (missedAt && Date.now() - missedAt < NEGATIVE_TTL_MS) {
     return undefined;
   }
 
-  // IPO may have been added since the last sync — refresh once and retry.
+  // IPO may have been added since the last sync — refresh once and retry,
+  // but at most once per cooldown window across all ids.
+  const now = Date.now();
+  const lastRefresh = globalStore.__ipoLastMissRefreshAt ?? 0;
+  if (now - lastRefresh < MISS_REFRESH_COOLDOWN_MS) {
+    return undefined;
+  }
+  globalStore.__ipoLastMissRefreshAt = now;
+
   // Keep the map bounded; it only ever holds misses, so a full reset is fine.
   if (negativeCache.size >= NEGATIVE_CACHE_MAX) negativeCache.clear();
   const refreshed = lookup(await getAllActiveIPOs(true));
-  negativeCache.set(idOrClientId, Date.now());
+  if (!refreshed) negativeCache.set(idOrClientId, Date.now());
   return refreshed;
 }

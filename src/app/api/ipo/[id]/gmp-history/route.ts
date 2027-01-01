@@ -3,6 +3,7 @@ import { findCalendarIPO } from "@/features/ipo-calendar/lib/calendar.service";
 import { fetchGmpHistory } from "@/features/ipo-calendar/lib/providers/investorgain.provider";
 import { checkDbAvailability, getPrisma } from "@/services/db.service";
 import type { GMPEntry } from "@/types/calendar.types";
+import { istDate } from "@/lib/ist-date";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,8 @@ export async function GET(_request: Request, { params }: RouteParams) {
           const typed = (snapshots as Array<{ date: Date; gmp: number }>).reverse();
           return NextResponse.json({
             history: typed.map((s) => ({
-              date: s.date.toISOString().split("T")[0],
+              // Label by IST day — the day the snapshot row represents.
+              date: istDate(s.date),
               gmp: s.gmp,
               gainPercent:
                 capPrice > 0

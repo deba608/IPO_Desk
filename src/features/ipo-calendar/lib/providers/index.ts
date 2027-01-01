@@ -5,7 +5,9 @@ import { seedProvider } from "./seed.provider";
 import { createIpoGuruProvider } from "./ipoguru.provider";
 import { createNseProvider } from "./nse.provider";
 import { createInvestorGainProvider } from "./investorgain.provider";
+import { mergeGmp } from "./gmp-merge";
 import { checkDbAvailability, getPrisma } from "@/services/db.service";
+import { istDate } from "@/lib/ist-date";
 
 type Board = "mainboard" | "sme";
 type Registrar =
@@ -13,6 +15,7 @@ type Registrar =
   | "linkintime"
   | "bigshare"
   | "mufg"
+  | "integratedregistry"
   | "skyline"
   | "purva"
   | "maashitla";
@@ -50,23 +53,34 @@ function setCache(result: CatalogueResult): void {
   globalStore.__calendarCatalogueCache = { at: Date.now(), result };
 }
 
-/** yyyy-mm-dd for "today" in IST (GMP moves on Indian market days). */
-function todayIstDate(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
 function liveProviders(): CalendarProvider[] {
   const key = process.env.IPOGURU_API_KEY?.trim();
+  const investorGain = createInvestorGainProvider();
   const chain: CalendarProvider[] = [];
-  if (key) chain.push(createIpoGuruProvider(key));
-  chain.push(createInvestorGainProvider());
+  if (key) chain.push(withInvestorGainGmp(createIpoGuruProvider(key), investorGain));
+  chain.push(investorGain);
   chain.push(createNseProvider());
   return chain;
+}
+
+/**
+ * IPO Guru API v3 has no GMP, so its rows take GMP from InvestorGain.
+ * Best-effort: if InvestorGain fails, IPO Guru rows are served without GMP.
+ */
+function withInvestorGainGmp(primary: CalendarProvider, gmpSource: CalendarProvider): CalendarProvider {
+  return {
+    source: primary.source,
+    credit: primary.credit,
+    async fetchCatalogue() {
+      const [rows, gmp] = await Promise.allSettled([primary.fetchCatalogue(), gmpSource.fetchCatalogue()]);
+      if (rows.status === "rejected") throw rows.reason;
+      if (gmp.status === "rejected") {
+        console.error("[calendar] InvestorGain GMP unavailable, serving IPO Guru rows without GMP:", gmp.reason);
+        return rows.value;
+      }
+      return mergeGmp(rows.value, gmp.value);
+    },
+  };
 }
 
 function mapBoard(b: string): Board {
@@ -79,6 +93,7 @@ function mapRegistrar(r: string): Registrar {
     r === "mufg" ||
     r === "bigshare" ||
     r === "linkintime" ||
+    r === "integratedregistry" ||
     r === "skyline" ||
     r === "purva" ||
     r === "maashitla"
@@ -87,77 +102,101 @@ function mapRegistrar(r: string): Registrar {
   return "kfintech";
 }
 
-async function persistToDb(ipos: CalendarIPO[], source: DataSource, credit?: ProviderCredit): Promise<void> {
-  if (!checkDbAvailability() || source === "sample") return;
-  try {
-    const prisma = await getPrisma();
-    for (const ipo of ipos) {
-      const dbIpo = await prisma.ipo.upsert({
-        where: { slug: ipo.id },
-        update: {
-          name: ipo.name,
-          symbol: ipo.symbol,
-          board: mapBoard(ipo.board),
-          registrar: mapRegistrar(ipo.registrar),
-          issueSizeCr: ipo.issueSizeCr,
-          priceBandMin: ipo.priceBand.min,
-          priceBandMax: ipo.priceBand.max,
-          lotSize: ipo.lotSize,
-          minInvestment: ipo.lotSize * ipo.priceBand.max,
-          openDate: new Date(ipo.openDate + "T00:00:00Z"),
-          closeDate: new Date(ipo.closeDate + "T00:00:00Z"),
-          allotmentDate: ipo.allotmentDate ? new Date(ipo.allotmentDate + "T00:00:00Z") : null,
-          listingDate: ipo.listingDate ? new Date(ipo.listingDate + "T00:00:00Z") : null,
-          exchanges: ipo.exchanges,
-          leadManagers: ipo.leadManagers,
-        },
-        create: {
-          slug: ipo.id,
-          name: ipo.name,
-          symbol: ipo.symbol,
-          board: mapBoard(ipo.board),
-          registrar: mapRegistrar(ipo.registrar),
-          issueSizeCr: ipo.issueSizeCr,
-          priceBandMin: ipo.priceBand.min,
-          priceBandMax: ipo.priceBand.max,
-          lotSize: ipo.lotSize,
-          minInvestment: ipo.lotSize * ipo.priceBand.max,
-          openDate: new Date(ipo.openDate + "T00:00:00Z"),
-          closeDate: new Date(ipo.closeDate + "T00:00:00Z"),
-          allotmentDate: ipo.allotmentDate ? new Date(ipo.allotmentDate + "T00:00:00Z") : null,
-          listingDate: ipo.listingDate ? new Date(ipo.listingDate + "T00:00:00Z") : null,
-          exchanges: ipo.exchanges,
-          leadManagers: ipo.leadManagers,
-          status: "open",
-        },
-      });
+// GMP always comes from InvestorGain: IPO Guru API v3 has no GMP.
+const GMP_SOURCE = "investorgain";
 
-      // One snapshot row per IPO per IST calendar day: create the day's row
-      // when missing, otherwise UPDATE it when the value moved — so intraday
-      // GMP moves are recorded without exploding the table into dozens of
-      // same-hour points.
-      if (ipo.gmp !== undefined) {
-        const latest = await prisma.gmpSnapshot.findFirst({
-          where: { ipoId: dbIpo.id },
-          orderBy: { date: "desc" },
-        });
-        const today = todayIstDate();
-        const sameDay =
-          latest?.date.toISOString().slice(0, 10) === today;
-        if (!latest || !sameDay) {
-          await prisma.gmpSnapshot.create({
-            data: { ipoId: dbIpo.id, gmp: ipo.gmp, source: credit?.name === "IPO Guru" ? "ipoguru" : "investorgain" },
-          });
-        } else if (latest.gmp !== ipo.gmp) {
-          await prisma.gmpSnapshot.update({
-            where: { id: latest.id },
-            data: { gmp: ipo.gmp, source: credit?.name === "IPO Guru" ? "ipoguru" : "investorgain" },
-          });
-        }
-      }
-    }
+/** `yyyy-mm-dd` → UTC-midnight Date; null when missing or unparseable. */
+function parseDay(day: string | undefined): Date | null {
+  if (!day) return null;
+  const date = new Date(day + "T00:00:00Z");
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+type PersistClient = Awaited<ReturnType<typeof getPrisma>>;
+
+async function persistOne(
+  prisma: PersistClient,
+  ipo: CalendarIPO,
+  today: string
+): Promise<void> {
+  const openDate = parseDay(ipo.openDate);
+  const closeDate = parseDay(ipo.closeDate);
+  // Both are required columns — a row without them can't be stored.
+  if (!openDate || !closeDate) {
+    throw new Error(`invalid open/close date (${ipo.openDate} / ${ipo.closeDate})`);
+  }
+  const fields = {
+    name: ipo.name,
+    symbol: ipo.symbol,
+    board: mapBoard(ipo.board),
+    registrar: mapRegistrar(ipo.registrar),
+    issueSizeCr: ipo.issueSizeCr,
+    priceBandMin: ipo.priceBand.min,
+    priceBandMax: ipo.priceBand.max,
+    lotSize: ipo.lotSize,
+    minInvestment: ipo.lotSize * ipo.priceBand.max,
+    openDate,
+    closeDate,
+    allotmentDate: parseDay(ipo.allotmentDate),
+    listingDate: parseDay(ipo.listingDate),
+    exchanges: ipo.exchanges,
+    leadManagers: ipo.leadManagers,
+  };
+  const dbIpo = await prisma.ipo.upsert({
+    where: { slug: ipo.id },
+    update: fields,
+    create: { slug: ipo.id, ...fields, status: "open" },
+  });
+
+  // One snapshot row per IPO per IST calendar day: create the day's row
+  // when missing, otherwise UPDATE it when the value moved — so intraday
+  // GMP moves are recorded without exploding the table into dozens of
+  // same-hour points.
+  if (ipo.gmp === undefined) return;
+  const source = GMP_SOURCE;
+  const latest = await prisma.gmpSnapshot.findFirst({
+    where: { ipoId: dbIpo.id },
+    orderBy: { date: "desc" },
+  });
+  // Compare IST day to IST day. Slicing the stored UTC timestamp disagreed
+  // with the IST "today" between 00:00 and 05:30 IST, so every scrape in
+  // that window inserted a fresh row.
+  const sameDay = latest !== null && istDate(latest.date) === today;
+  if (!sameDay) {
+    await prisma.gmpSnapshot.create({
+      data: { ipoId: dbIpo.id, gmp: ipo.gmp, source },
+    });
+  } else if (latest.gmp !== ipo.gmp) {
+    await prisma.gmpSnapshot.update({
+      where: { id: latest.id },
+      data: { gmp: ipo.gmp, source },
+    });
+  }
+}
+
+export async function persistToDb(ipos: CalendarIPO[], source: DataSource): Promise<void> {
+  if (!checkDbAvailability() || source === "sample") return;
+  let prisma: PersistClient;
+  try {
+    prisma = await getPrisma();
   } catch (err) {
     console.error("[calendar] DB persist failed (non-fatal):", err);
+    return;
+  }
+  const today = istDate();
+  let failed = 0;
+  for (const ipo of ipos) {
+    // Per-IPO isolation: one bad row (e.g. a missing date) must not skip
+    // every IPO after it.
+    try {
+      await persistOne(prisma, ipo, today);
+    } catch (err) {
+      failed++;
+      console.error(`[calendar] DB persist failed for ${ipo.id} (non-fatal):`, err);
+    }
+  }
+  if (failed > 0) {
+    console.error(`[calendar] DB persist: ${failed}/${ipos.length} IPOs failed`);
   }
 }
 
@@ -174,7 +213,7 @@ async function scrapeCatalogue(): Promise<CatalogueResult | undefined> {
       };
       // Awaited: on serverless the function can freeze right after the
       // response, silently dropping fire-and-forget GMP snapshot writes.
-      await persistToDb(ipos, provider.source, provider.credit);
+      await persistToDb(ipos, provider.source);
       return result;
     } catch (err) {
       console.error("[calendar] live provider failed, trying next source:", err);
