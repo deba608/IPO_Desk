@@ -29,7 +29,7 @@
 
 Check IPO allotment status for single or multiple PANs instantly. Track the IPO calendar, analyse GMP, view subscription data, manage check history, coordinate family bids with a checklist, and backtest IPO strategies — all in one dark-themed dashboard.
 
-All IPO data is discovered **dynamically from registrar APIs** — no hardcoded lists. The calendar uses live provider data (IPO Guru, InvestorGain, NSE) with curated sample fallback.
+All IPO data is discovered **dynamically from registrar APIs** — no hardcoded lists. The calendar uses live provider data (IPO Guru API v3 for IPO facts, InvestorGain for GMP, NSE as a backup) with curated sample fallback.
 
 It is built for retail investors running bids across several family accounts: the checker does the bulk work, the calendar tracks the pipeline, the family checklist coordinates who applies with which broker and UPI mandate, and the backtest engine tests whether a GMP or subscription filter would have helped.
 
@@ -266,6 +266,8 @@ Every registrar implements the same `RegistrarAdapter` interface (`src/registrar
 | **Link Intime (legacy key)** | Same MUFG portal family (back-compat key) | Same portal |
 | **Bigshare** | HTML `<select>` scrape (`IPO_Status.html` + mirrors) | `POST /Data.aspx/FetchIpodetails` — no CAPTCHA token; shared 429 cooldown + mirror fallback |
 | **Skyline** | IPO `<select>` list scrape | 2-step session POST (CSRF token + search), no CAPTCHA |
+When IPO Guru serves the calendar, GMP is merged in from InvestorGain (matched by IPO id, then by name), and every page that shows the data carries the required **IPO Data By IPO Guru** link to https://www.ipoguru.in.
+
 | **Purva Sharegistry** | Django IPO query page | Django CSRF session flow, PAN mode |
 | **Maashitla** | `GET /api/public-issue/companies` (public OpenAPI JSON) | `GET /api/public-issue/search?company_name=&pan=` (`404` = `not_found`) |
 | **Integrated Registry (IRMS)** | ASP.NET WebMethods (`/IRMS_V2/IPO.aspx`) | `POST …/SearchOnPan` |
@@ -595,7 +597,7 @@ Eight adapters: KFintech, MUFG Intime (ex Link Intime), Bigshare, Skyline, Purva
 <details>
 <summary><strong>Why do some IPOs show a “Sample data” badge?</strong></summary>
 
-Live calendar data comes from IPO Guru, InvestorGain, and NSE. If all three fail — or no IPO Guru key is configured — the app falls back to a curated seed set and labels it honestly instead of pretending it is live.
+Live calendar data comes from IPO Guru (API v3, needs `IPOGURU_API_KEY`), InvestorGain and NSE, tried in that order. IPO Guru v3 has no GMP, so its rows take GMP from InvestorGain. Without a key, InvestorGain then NSE are used. Only if every live source fails does the app fall back to a curated seed set, and it labels that honestly instead of pretending it is live.
 
 </details>
 

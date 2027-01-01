@@ -2,27 +2,27 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import Link from "next/link";
 import { getCalendar } from "@/features/ipo-calendar/lib/calendar.service";
-import { siteUrl } from "@/lib/siteConfig";
+import { siteUrl, currentYear } from "@/lib/siteConfig";
 
 // Few visits: a stored page would show hours-old GMP to the next visitor.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Upcoming IPO India 2026 -- All Mainboard & SME IPOs This Week",
+  title: `Upcoming IPO India ${currentYear} — All Mainboard & SME IPOs This Week`,
   description:
-    "Complete list of upcoming IPOs in India for 2026. Check opening dates, price bands, lot sizes, issue sizes and GMP for all mainboard and SME IPOs. Track new IPOs with IPO Desk (IPODESK).",
+    `Complete list of upcoming IPOs in India for ${currentYear}. Check opening dates, price bands, lot sizes, issue sizes and GMP for all mainboard and SME IPOs. Track new IPOs with IPO Desk (IPODESK).`,
   keywords: [
-    "upcoming IPO India 2026",
+    `upcoming IPO India ${currentYear}`,
     "upcoming IPO this week",
-    "new IPO India 2026",
+    `new IPO India ${currentYear}`,
     "IPO open today",
     "IPO opening date",
     "upcoming mainboard IPO",
     "upcoming SME IPO",
-    "new IPO listing 2026",
+    `new IPO listing ${currentYear}`,
     "IPODESK upcoming IPO",
     "IPO next week India",
-    "IPO schedule 2026",
+    `IPO schedule ${currentYear}`,
   ],
   alternates: {
     canonical: `${siteUrl}/upcoming-ipo`,
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Upcoming IPO India 2026 -- Full Schedule | IPO Desk",
+    title: `Upcoming IPO India ${currentYear} — Full Schedule | IPO Desk`,
     description:
       "Track all upcoming mainboard and SME IPOs in India. Opening dates, price bands, lot sizes and GMP.",
     url: `${siteUrl}/upcoming-ipo`,
@@ -41,14 +41,14 @@ export const metadata: Metadata = {
         url: `${siteUrl}/og-banner.jpg`,
         width: 1200,
         height: 630,
-        alt: "Upcoming IPO India 2026 -- IPO Desk",
+        alt: `Upcoming IPO India ${currentYear} — IPO Desk`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Upcoming IPO India 2026 -- IPODESK",
-    description: "Full list of upcoming mainboard & SME IPOs in India for 2026.",
+    title: `Upcoming IPO India ${currentYear} — IPODESK`,
+    description: `Full list of upcoming mainboard & SME IPOs in India for ${currentYear}.`,
     images: [`${siteUrl}/og-banner.jpg`],
   },
 };
@@ -61,7 +61,7 @@ const breadcrumbSchema = {
     {
       "@type": "ListItem",
       position: 2,
-      name: "Upcoming IPO India 2026",
+      name: `Upcoming IPO India ${currentYear}`,
       item: `${siteUrl}/upcoming-ipo`,
     },
   ],
@@ -126,8 +126,8 @@ export default async function UpcomingIpoPage() {
       itemListSchema = {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: "Upcoming IPO India 2026",
-        description: "List of upcoming and open IPOs in India for 2026",
+        name: `Upcoming IPO India ${currentYear}`,
+        description: `List of upcoming and open IPOs in India for ${currentYear}`,
         url: `${siteUrl}/upcoming-ipo`,
         numberOfItems: allDisplayed.length,
         itemListElement: allDisplayed.map((ipo, idx) => ({
@@ -198,15 +198,15 @@ export default async function UpcomingIpoPage() {
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
-                <li className="text-foreground">Upcoming IPOs 2026</li>
+                <li className="text-foreground">Upcoming IPOs {currentYear}</li>
               </ol>
             </nav>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              Upcoming IPO India 2026 &mdash;{" "}
+              Upcoming IPO India {currentYear} &mdash;{" "}
               <span className="gradient-text">Full Schedule</span>
             </h1>
             <p className="mt-4 max-w-2xl text-base text-muted-foreground">
-              Complete list of upcoming and open IPOs in India for 2026. Track opening dates, price
+              Complete list of upcoming and open IPOs in India for {currentYear}. Track opening dates, price
               bands, lot sizes, issue sizes, GMP and subscription status &mdash; all in one place on
               IPO Desk (IPODESK).
             </p>

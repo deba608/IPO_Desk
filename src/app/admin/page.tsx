@@ -1,3 +1,4 @@
+import { currentYear } from "@/lib/siteConfig";
 import type { Metadata } from "next";
 import { Header } from "@/components/common/Header";
 import { AdminDashboard } from "@/features/admin/components/AdminDashboard";
@@ -21,7 +22,7 @@ export default function AdminPage() {
       <footer className="border-t border-border py-4">
         <div className="container mx-auto px-4 text-center">
           <p className="text-[11px] text-muted-foreground">
-            © 2026 IPO Desk · Internal Administration & Telemetry Console.
+            © {currentYear} IPO Desk · Internal Administration & Telemetry Console.
           </p>
         </div>
       </footer>

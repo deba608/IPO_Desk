@@ -10,7 +10,7 @@
  *   2. Lazy-loads the full interactive checker after hydration (no UX change).
  */
 import Script from "next/script";
-import { siteUrl } from "@/lib/siteConfig";
+import { siteUrl, currentYear } from "@/lib/siteConfig";
 import ClientPageLoader from "./client-page-loader";
 
 // JSON-LD: WebSite schema (enables Google Sitelinks Search Box)
@@ -48,7 +48,7 @@ const webAppSchema = {
     priceCurrency: "INR",
   },
   description:
-    "Check IPO allotment status by PAN online in seconds. All 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla — with bulk Excel upload, live GMP and calendar.",
+    "Check IPO allotment status by PAN online in seconds. All 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla, Integrated Registry — with bulk Excel upload, live GMP and calendar.",
   featureList: [
     "IPO Allotment Status Checker",
     "Bulk PAN Upload via Excel",
@@ -91,12 +91,12 @@ export default function HomePage() {
         <h1>IPO Allotment Status Check by PAN Online — IPO Desk</h1>
         <p>
           Check IPO allotment status by PAN online in seconds. IPO Desk supports all 7 Indian
-          registrars — KFintech, MUFG Intime, Bigshare, Skyline, Purva and Maashitla — with bulk
+          registrars — KFintech, MUFG Intime, Bigshare, Skyline, Purva, Maashitla and Integrated Registry — with bulk
           Excel check, live GMP and IPO calendar.
         </p>
         <nav aria-label="Key features">
           <ul>
-            <li><a href="/calendar">IPO Calendar 2026 — Upcoming &amp; Open IPOs</a></li>
+            <li><a href="/calendar">IPO Calendar {currentYear} — Upcoming &amp; Open IPOs</a></li>
             <li><a href="/ipo-allotment-check">How to Check IPO Allotment Status by PAN</a></li>
             <li><a href="/ipo-gmp-today">IPO GMP Today — Live Grey Market Premium</a></li>
             <li><a href="/upcoming-ipo">Upcoming IPO India 2026 — Full Schedule</a></li>

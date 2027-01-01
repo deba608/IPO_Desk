@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Header } from "@/components/common/Header";
-import { siteUrl } from "@/lib/siteConfig";
+import { siteUrl, currentYear } from "@/lib/siteConfig";
 
 // recharts is heavy — split it off the initial page bundle; the workspace
 // (and its charts) loads right after.
@@ -66,7 +66,7 @@ export default function BacktestPage() {
       <footer className="border-t border-border py-4">
         <div className="container mx-auto px-4 text-center">
           <p className="text-[11px] text-muted-foreground">
-            © 2026 IPO Desk · Past performance is simulated on verified historical closing and listing figures, not financial advice.
+            © {currentYear} IPO Desk · Past performance is simulated on verified historical closing and listing figures, not financial advice.
           </p>
         </div>
       </footer>

@@ -1,5 +1,6 @@
 "use client";
 
+import { currentYear } from "@/lib/siteConfig";
 import { useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -478,7 +479,7 @@ export default function Home() {
           </p>
           <div className="flex-1 text-center sm:text-right">
             <p className="text-xs text-muted-foreground sm:text-sm">
-              © 2026 IPO Desk. All rights reserved.
+              © {currentYear} IPO Desk. All rights reserved.
             </p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 {
   "name": "ipo-allotment-checker",
+  "description": "IPO Desk: check Indian IPO allotment by PAN across 7 registrars, follow the live IPO calendar with GMP and subscription, and backtest IPO strategies.",
   "version": "0.1.0",
   "private": true,
   "scripts": {

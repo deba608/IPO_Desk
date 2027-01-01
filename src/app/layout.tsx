@@ -3,7 +3,7 @@ import Script from "next/script";
 import { Toaster } from "sonner";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { AuthSessionProvider } from "@/components/auth/AuthSessionProvider";
-import { siteUrl, siteName, siteAlternateName } from "@/lib/siteConfig";
+import { siteUrl, siteName, siteAlternateName, currentYear } from "@/lib/siteConfig";
 import "./globals.css";
 
 // Organization JSON-LD — tells Google the brand name, alternate name (IPODESK),
@@ -24,7 +24,7 @@ const organizationSchema = {
     siteUrl,
   ],
   description:
-    "Check IPO allotment status by PAN online in seconds. All 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla — with bulk Excel, live GMP and calendar.",
+    "Check IPO allotment status by PAN online in seconds. All 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla, Integrated Registry — with bulk Excel, live GMP and calendar.",
 };
 
 export const metadata: Metadata = {
@@ -53,8 +53,8 @@ export const metadata: Metadata = {
     "IPO GMP today",
     "IPO GMP live",
     "grey market premium IPO",
-    "IPO calendar India 2026",
-    "upcoming IPO India 2026",
+    `IPO calendar India ${currentYear}`,
+    `upcoming IPO India ${currentYear}`,
     "IPO subscription status",
     "mainboard IPO",
     "SME IPO",
@@ -90,7 +90,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "IPO Allotment Status Check by PAN Online | IPO Desk",
     description:
-      "Check IPO allotment by PAN in seconds for all 7 registrars — KFintech, MUFG, Bigshare, Skyline & more. Bulk Excel check, live GMP, IPO calendar & AI reports.",
+      "Check IPO allotment by PAN in seconds for all 7 registrars — KFintech, MUFG, Bigshare, Skyline & more. Bulk Excel check, live GMP, IPO calendar & backtests.",
     url: siteUrl,
     siteName: "IPO Desk",
     type: "website",

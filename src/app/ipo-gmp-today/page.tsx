@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import Link from "next/link";
-import { siteUrl } from "@/lib/siteConfig";
+import { Header } from "@/components/common/Header";
+import { siteUrl, currentYear } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
   title: "IPO GMP Today -- Live Grey Market Premium for All Indian IPOs",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     "IPO grey market premium",
     "IPO GMP live",
     "grey market premium today",
-    "IPO GMP 2026",
+    `IPO GMP ${currentYear}`,
     "IPO listing price estimate",
     "IPO GMP meaning",
     "how to check IPO GMP",

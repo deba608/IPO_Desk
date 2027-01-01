@@ -20,3 +20,8 @@ export const siteName = "IPO Desk";
  * Referenced in Organization JSON-LD so Google indexes it as a brand alias.
  */
 export const siteAlternateName = "IPODESK";
+
+/** Current year in IST, for titles, keywords and footers (set at build/render). */
+export const currentYear = Number(
+  new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", year: "numeric" }).format(new Date())
+);

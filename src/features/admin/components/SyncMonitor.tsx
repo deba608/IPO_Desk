@@ -57,9 +57,9 @@ const REGISTRARS_LIST: RegistrarMeta[] = [
     type: "JSON Allotment API",
   },
   {
-    name: "InvestorGain / IPO Guru",
+    name: "IPO Guru v3 + InvestorGain",
     code: "investorgain",
-    type: "Live GMP & Subscription Feed",
+    type: "IPO facts (IPO Guru) · GMP (InvestorGain)",
   },
 ];
 

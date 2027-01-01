@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { CalendarRange } from "lucide-react";
 import { IPOCalendarView } from "@/features/ipo-calendar/components/IPOCalendarView";
 import { Header } from "@/components/common/Header";
-import { siteUrl } from "@/lib/siteConfig";
+import { siteUrl, currentYear } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
-  title: "IPO Calendar 2026 — Upcoming, Open, Closed & Listed IPOs India",
+  title: `IPO Calendar ${currentYear} — Upcoming, Open, Closed & Listed IPOs India`,
   description:
-    "Track all mainboard and SME IPOs in India for 2026: upcoming, open, closed and recently listed. Price band, lot size, issue size, dates, registrar, lead managers and live GMP at a glance.",
+    `Track all mainboard and SME IPOs in India for ${currentYear}: upcoming, open, closed and recently listed. Price band, lot size, issue size, dates, registrar, lead managers and live GMP at a glance.`,
   keywords: [
-    "IPO calendar 2026",
+    `IPO calendar ${currentYear}`,
     "upcoming IPO India",
     "open IPO today",
     "IPO listing date",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     "SME IPO calendar",
     "IPO GMP today",
     "IPO allotment date",
-    "new IPO India 2026",
+    `new IPO India ${currentYear}`,
     "IPO subscription status",
   ],
   alternates: {
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     languages: { "en-IN": `${siteUrl}/calendar` },
   },
   openGraph: {
-    title: "IPO Calendar 2026 — All Indian IPOs in One Place",
+    title: `IPO Calendar ${currentYear} — All Indian IPOs in One Place`,
     description:
       "Live IPO calendar: track upcoming, open, closed & listed mainboard and SME IPOs with GMP, subscription data, price band, lot size and listing dates.",
     url: `${siteUrl}/calendar`,
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "IPO Calendar 2026 — All Indian IPOs",
+    title: `IPO Calendar ${currentYear} — All Indian IPOs`,
     description: "Live IPO calendar with GMP, subscription & listing dates for all mainboard & SME IPOs.",
     images: [`${siteUrl}/og-banner.jpg`],
   },
@@ -91,7 +91,7 @@ export default function CalendarPage() {
           </p>
           <div className="flex-1 text-center sm:text-right">
             <p className="text-xs text-muted-foreground sm:text-sm">
-              © 2026 IPO Desk. All rights reserved.
+              © {currentYear} IPO Desk. All rights reserved.
             </p>
           </div>
         </div>

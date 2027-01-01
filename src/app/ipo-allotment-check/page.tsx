@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import Link from "next/link";
 import { Header } from "@/components/common/Header";
-import { siteUrl } from "@/lib/siteConfig";
+import { siteUrl, currentYear } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
   title: "IPO Allotment Check -- How to Check IPO Allotment Status by PAN",
   description:
-    "Step-by-step guide to check IPO allotment status by PAN number. Covers all 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla & Link Intime. Free bulk PAN checker on IPO Desk.",
+    "Step-by-step guide to check IPO allotment status by PAN number. Covers all 7 registrars — KFintech, MUFG Intime, Bigshare, Skyline, Purva, Maashitla & Integrated Registry. Free bulk PAN checker on IPO Desk.",
   keywords: [
     "IPO allotment check",
     "check IPO allotment status",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     "IPO allotment date",
     "IPODESK allotment checker",
     "bulk PAN IPO checker",
-    "India IPO allotment 2026",
+    `India IPO allotment ${currentYear}`,
   ],
   alternates: {
     canonical: `${siteUrl}/ipo-allotment-check`,
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "IPO Allotment Check -- Verify Status by PAN | IPO Desk",
     description:
-      "Free IPO allotment checker for all 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla & Link Intime. Check single or bulk PANs instantly.",
+      "Free IPO allotment checker for all 7 registrars — KFintech, MUFG Intime, Bigshare, Skyline, Purva, Maashitla & Integrated Registry. Check single or bulk PANs instantly.",
     url: `${siteUrl}/ipo-allotment-check`,
     images: [
       {
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "IPO Allotment Check -- IPO Desk (IPODESK)",
     description:
-      "Check IPO allotment status by PAN for all 7 registrars — KFintech, MUFG, Bigshare, Skyline, Purva, Maashitla & Link Intime.",
+      "Check IPO allotment status by PAN for all 7 registrars — KFintech, MUFG Intime, Bigshare, Skyline, Purva, Maashitla & Integrated Registry.",
     images: [`${siteUrl}/og-banner.jpg`],
   },
 };
@@ -85,7 +85,7 @@ const faqItems = [
   },
   {
     q: "Which registrars does IPO Desk support?",
-    a: "IPO Desk supports all 7 Indian IPO registrars: KFintech, MUFG Intime (ex-Link Intime), Bigshare Services, Skyline Financial Services, Purva Sharegistry, Maashitla Securities, plus the legacy Link Intime key.",
+    a: "IPO Desk supports all 7 Indian IPO registrars: KFintech, MUFG Intime (formerly Link Intime), Bigshare Services, Skyline Financial Services, Purva Sharegistry, Maashitla Securities and Integrated Registry Management Services.",
   },
   {
     q: "What if I do not get allotment?",
@@ -110,7 +110,7 @@ const REGISTRARS = [
   { name: "Skyline Financial Services", formerly: "Skyline", ipos: "SME + mainboard IPOs" },
   { name: "Purva Sharegistry", formerly: "Purva", ipos: "SME IPOs" },
   { name: "Maashitla Securities", formerly: "Maashitla", ipos: "SME IPOs via JSON API" },
-  { name: "Link Intime (legacy)", formerly: "Link Intime", ipos: "Back-compat key for MUFG portal" },
+  { name: "Integrated Registry", formerly: "Integrated Registry Management Services", ipos: "Mainboard + SME IPOs" },
 ];
 
 export default function IpoAllotmentCheckPage() {
