@@ -1,12 +1,12 @@
 // src/app/api/check/route.ts
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkAllotment } from "@/services/registrar.service";
+import { checkAllotment, IPONotFoundError } from "@/services/registrar.service";
 import { getClientKey, isRateLimited } from "@/lib/rate-limit";
 
-// Bulk uploads fan out into many small batch requests (frontend runs up to 3
-// in parallel), so the ceiling must fit a 500-PAN upload: 25 batches at size
-// 20, plus headroom for retries.
+// Bulk uploads fan out into many small batch requests (the frontend sends
+// batches of 10, one at a time), so the ceiling must fit a 500-PAN upload:
+// 50 batches, plus headroom for retries.
 const RATE_LIMIT = 60; // requests per minute
 const RATE_WINDOW_MS = 60 * 1000;
 
@@ -122,7 +122,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    if (errMsg.includes("not found")) {
+    // Typed check: an adapter error that merely contains "not found" must
+    // not be reported as a missing IPO.
+    if (error instanceof IPONotFoundError) {
       return NextResponse.json({ error: "IPO not found" }, { status: 404 });
     }
     return NextResponse.json(

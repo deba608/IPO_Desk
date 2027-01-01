@@ -185,7 +185,6 @@ See [`.env.example`](./.env.example) for the full annotated list.
 | `IPOGURU_API_KEY` | No | Enables IPO Guru API v3 as live calendar source (Free: 300 calls/month, 5/min; cached 8 h). Requires the "IPO Data By IPO Guru" attribution link |
 | `CRON_SECRET` | No | Bearer secret for `/api/cron/sync-ipos`, `/api/logs`, `/api/admin/sync` |
 | `DATABASE_URL` | No | Postgres connection string; without it the app uses in-memory fallback |
-| `OCR_SPACE_API_KEY` | No | Legacy: quota for the standalone `/api/bigshare/captcha` endpoint (25k/mo free; else shared demo key). The check flow no longer solves CAPTCHAs. |
 | `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Enables Google sign-in (Auth.js v5) |
 | `ADMIN_EMAILS`, `ADMIN_PHONES` | No | Allowlisted admin OTP identities |
 | `RESEND_API_KEY`, `RESEND_FROM` | No | Admin email-OTP delivery |
@@ -195,7 +194,7 @@ See [`.env.example`](./.env.example) for the full annotated list.
 
 ## Docker
 
-Production multi-stage image (Node 20-slim + `ddddocr`, kept for the legacy CAPTCHA endpoint) with `standalone` output.
+Production multi-stage image (Node 20-slim) with `standalone` output.
 
 ```bash
 # 1. Copy and fill env (DATABASE_URL + POSTGRES_PASSWORD required)
@@ -241,10 +240,9 @@ docker compose up --build
 | `/api/ipo/[id]/report` | GET | Algorithmic research report with scores + verdict |
 | `/api/backtest` | GET/POST | Programmatic strategy simulation |
 | `/api/export` | POST | Results as CSV or XLSX |
-| `/api/bigshare/captcha` | GET | Legacy CAPTCHA solver — not used by the check flow |
 | `/api/alerts` | GET/POST/DELETE | IPO alerts (user session or `x-device-id`) |
 | `/api/alerts/link` | POST | Link anonymous device alerts to a signed-in user |
-| `/api/health` | GET | Health + config flags (auth/mail/allowlist, OCR) |
+| `/api/health` | GET | Health + config flags (auth/mail/allowlist, DB, cron) |
 | `/api/logs` | GET | Debug event logs (Bearer `CRON_SECRET` or admin cookie) |
 | `/api/auth/[...nextauth]` | GET/POST | Auth.js routes (Google OAuth) |
 | `/api/admin/otp/request` | POST | Request admin email-OTP (allowlisted identities only) |
@@ -297,7 +295,7 @@ Bigshare bulk: mirror fallback with a shared 60 s cooldown after an upstream 429
 src/
   app/
     api/                 # check, scan, ipos, calendar, backtest, export,
-                         # bigshare/captcha, alerts(+/link), health, logs,
+                         # alerts(+/link), health, logs,
                          # auth/[...nextauth], admin/otp/*, admin/sync, cron/sync-ipos
     admin/page.tsx       # Admin console (OTP-gated)
     apply/page.tsx       # Family checklist
@@ -320,7 +318,7 @@ src/
   hooks/                 # useWatchlist, usePanLabels, useCheckHistory, useAlerts, …
   lib/                   # siteConfig.ts, prisma.ts, rate-limit.ts, utils.ts
   registrars/            # Adapter interface + 8 registrar adapters + registry
-  services/              # check pipeline, sync, captcha, export, logger, report, backtest
+  services/              # check pipeline, sync, export, logger, report, backtest
   types/                 # Allotment, IPO, calendar, API types
 prisma/
   schema.prisma          # Ipo, GmpSnapshot, SubSnapshot, Report, User,
@@ -425,9 +423,9 @@ App works without auth. Sign-in unlocks cross-device alert ownership + watchlist
 │  │  (PAN    │ │  Intime  │            │ (API key) │ │    (free)    │   │
 │  │  query)  │ │  (AJAX)  │            └───────────┘ └──────────────┘   │
 │  └──────────┘ └──────────┘            ┌───────────┐                    │
-│  ┌──────────┐ ┌──────────┐            │    NSE    │ OCR.Space API       │
-│  │Bigshare  │ │ Skyline  │            │  (free)   │ (legacy CAPTCHA     │
-│  │(mirrors) │ │  (CSRF)  │            └───────────┘  free 25k/mo)       │
+│  ┌──────────┐ ┌──────────┐            │    NSE    │                    │
+│  │Bigshare  │ │ Skyline  │            │  (free)   │                    │
+│  │(mirrors) │ │  (CSRF)  │            └───────────┘                    │
 │  └──────────┘ └──────────┘                                             │
 │  ┌──────────┐ ┌──────────┐                                             │
 │  │  Purva   │ │Maashitla │                                             │
@@ -445,7 +443,6 @@ App works without auth. Sign-in unlocks cross-device alert ownership + watchlist
 | **Registrar Registry** | `src/registrars/registry.ts` | Discovers all `RegistrarAdapter` instances; routes PAN checks by IPO id prefix; merges IPO catalogues |
 | **Check Pipeline** | `src/services/check.service.ts` | Validates PANs, strips duplicates, fans out to the right adapter, coerces errors to `AllotmentResult` |
 | **Sync Service** | `src/services/sync.service.ts` | 5-min TTL catalogue cache; disk snapshot + memory fallback so a registrar hiccup never empties the IPO list |
-| **CAPTCHA Service** | `src/services/captcha.service.ts` | Legacy solver behind `/api/bigshare/captcha` only — no longer in the check path. |
 | **Bigshare Adapter** | `src/registrars/bigshare.ts` | Mirror fallback with a shared 60 s cooldown after an upstream 429; bulk delegates to `bulkCheck`; no CAPTCHA token sent. |
 | **Rate Limiter** | `src/lib/rate-limit.ts` | Sliding-window in-memory counter per client IP; 60 req/min on `/api/check` |
 | **Calendar Service** | `src/features/ipo-calendar/lib/calendar.service.ts` | Priority-chain providers; live vs. sample badge; lifecycle derivation (Open/Upcoming/Closed/Listed) |
@@ -479,7 +476,7 @@ checkBulkAllotment(pans)
   └────────────────────────────────────────────────────────┘
 ```
 
-**Why the CAPTCHA solver is gone (issue #7):** the shared-token pool produced wrong and failed bulk PAN results. Requests now post without a token; if the registrar demands a CAPTCHA the check returns a clear typed error instead of a guess. The solver still exists behind the standalone `/api/bigshare/captcha` endpoint, but the check pipeline never calls it.
+**Why the CAPTCHA solver is gone (issue #7):** the shared-token pool produced wrong and failed bulk PAN results. Requests now post without a token; if the registrar demands a CAPTCHA the check returns a clear typed error instead of a guess. The solver, its `/api/bigshare/captcha` endpoint and the Python/`ddddocr` image layer have since been removed.
 
 ---
 
@@ -546,8 +543,8 @@ POST /api/check { pans: ["ABCDE1234F"], ipoClientId: "bigshare-42" }
 
 | Target | Notes |
 |---|---|
-| **Vercel (recommended)** | Serverless functions; `maxDuration=60s`; no Python/ddddocr needed. Set `OCR_SPACE_API_KEY` only if you use the legacy `/api/bigshare/captcha` endpoint. Daily cron via `vercel.json`. |
-| **Docker / VPS** | Multi-stage image; Node 20-slim + Python + `ddddocr`, kept for the legacy CAPTCHA endpoint. Migrations run on boot. Postgres via compose. |
+| **Vercel (recommended)** | Serverless functions; `maxDuration=60s`; no Python needed. Daily cron via `vercel.json`. |
+| **Docker / VPS** | Multi-stage image; Node 20-slim. Migrations run on boot. Postgres via compose. |
 | **Local dev** | `npm run dev`; in-memory fallback; no env vars required for core checker. |
 
 See [plan.md](./plan.md) and [AUTH_PLAN.md](./AUTH_PLAN.md) for deeper design docs.
@@ -568,7 +565,7 @@ See [plan.md](./plan.md) and [AUTH_PLAN.md](./AUTH_PLAN.md) for deeper design do
 | **Alert ownership** | Anonymous alerts keyed by `x-device-id`; `/api/alerts/link` transfers them to a signed-in user on demand. |
 | **HTTP headers** | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, HSTS with `preload`, restrictive `Permissions-Policy`, `poweredByHeader: false`. |
 | **Diagnostics** | `/api/health` reports configuration *presence* flags only — never secret values. |
-| **Third parties** | No analytics or ad scripts are bundled. Outbound calls are limited to registrars, calendar providers, OCR.Space (legacy CAPTCHA endpoint), Google OAuth, and Resend. |
+| **Third parties** | No analytics or ad scripts are bundled. Outbound calls are limited to registrars, calendar providers, Google OAuth, and Resend. |
 
 ---
 
@@ -577,7 +574,7 @@ See [plan.md](./plan.md) and [AUTH_PLAN.md](./AUTH_PLAN.md) for deeper design do
 <details>
 <summary><strong>Is IPO Desk free?</strong></summary>
 
-Yes. Every registrar and calendar endpoint it uses is public. Optional paid/quota services (IPO Guru, OCR.Space, Resend) are only needed for higher limits or extra features.
+Yes. Every registrar and calendar endpoint it uses is public. Optional paid/quota services (IPO Guru, Resend) are only needed for higher limits or extra features.
 
 </details>
 

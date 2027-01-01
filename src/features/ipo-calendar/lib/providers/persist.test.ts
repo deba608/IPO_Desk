@@ -37,7 +37,7 @@ vi.mock("@/services/db.service", () => ({
   getPrisma: async () => prisma,
 }));
 
-import { persistToDb } from "./index";
+import { persistToDb, statusForDay } from "./index";
 
 function ipo(over: Partial<CalendarIPO>): CalendarIPO {
   return {
@@ -95,5 +95,18 @@ describe("persistToDb", () => {
   it("stores Integrated Registry IPOs under their own registrar", async () => {
     await persistToDb([ipo({ registrar: "integratedregistry" })], "live");
     expect(db.upserts[0].registrar).toBe("integratedregistry");
+  });
+});
+
+describe("statusForDay", () => {
+  const dates = { openDate: "2027-01-05", closeDate: "2027-01-07", listingDate: "2027-01-10" };
+  it.each([
+    ["2027-01-04", "pending"],
+    ["2027-01-05", "open"],
+    ["2027-01-07", "open"],
+    ["2027-01-08", "closed"],
+    ["2027-01-10", "listed"],
+  ])("%s → %s", (today, expected) => {
+    expect(statusForDay(dates, today)).toBe(expected);
   });
 });

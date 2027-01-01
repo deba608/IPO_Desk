@@ -48,6 +48,11 @@ export interface ScanRequest {
   pans: string[];
   /** Optional registrar filter; omit to scan every active IPO. */
   registrar?: string;
+  /**
+   * Epoch ms by which the scan must answer. IPOs not finished by then are
+   * reported as incomplete; finished ones are still returned.
+   */
+  deadlineAt?: number;
 }
 
 export interface ScanResponse {
@@ -61,6 +66,8 @@ export interface ScanResponse {
   iposWithAllotment: number;
   totalAllotted: number;
   errors: number;
+  /** IPOs that did not finish before the deadline (0 on a complete scan). */
+  incomplete: number;
   checkedAt: string;
 }
 

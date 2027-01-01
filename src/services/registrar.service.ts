@@ -15,6 +15,14 @@ import {
 } from "@/types/allotment.types";
 import { findIPO, getActiveIPOs } from "./ipo.service";
 
+/** The requested IPO id is not in the catalogue (maps to HTTP 404). */
+export class IPONotFoundError extends Error {
+  constructor(id: string) {
+    super(`IPO not found for id: ${id}`);
+    this.name = "IPONotFoundError";
+  }
+}
+
 /** Runs `task` over `items` with at most `limit` in flight at once. */
 async function mapWithConcurrency<T, R>(
   items: T[],
@@ -51,7 +59,7 @@ export async function checkAllotment(request: CheckRequest): Promise<CheckRespon
 
   const ipo = await findIPO(ipoClientId);
   if (!ipo) {
-    throw new Error(`IPO not found for id: ${ipoClientId}`);
+    throw new IPONotFoundError(ipoClientId);
   }
 
   if (ipo.registrar === "bigshare" && pans.length > BIGSHARE_MAX_BATCH) {
@@ -84,8 +92,32 @@ const SCAN_CONCURRENCY = 5;
  * Per-IPO failures are isolated: an adapter error marks that IPO's PANs as
  * "error" rather than aborting the whole scan.
  */
+/** Marker for an IPO check that ran out of scan time. */
+const SCAN_TIMED_OUT = Symbol("scan-timed-out");
+
+/** Resolve `promise`, or SCAN_TIMED_OUT once `deadlineAt` passes. */
+async function beforeDeadline<T>(
+  promise: Promise<T>,
+  deadlineAt: number | undefined
+): Promise<T | typeof SCAN_TIMED_OUT> {
+  if (deadlineAt === undefined) return promise;
+  promise.catch(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<typeof SCAN_TIMED_OUT>((resolve) => {
+        timer = setTimeout(() => resolve(SCAN_TIMED_OUT), Math.max(0, deadlineAt - Date.now()));
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function scanAllotment(request: ScanRequest): Promise<ScanResponse> {
-  const { pans, registrar } = request;
+  const { pans, registrar, deadlineAt } = request;
+  let incomplete = 0;
 
   const { ipos: active } = await getActiveIPOs();
   const targets = registrar
@@ -98,11 +130,28 @@ export async function scanAllotment(request: ScanRequest): Promise<ScanResponse>
     async (ipo): Promise<ScanIPOResult> => {
       const adapter = getAdapter(ipo.registrar);
       let results: AllotmentResult[];
-      try {
-        results = await adapter.checkBulkAllotment(pans, ipo.clientId);
-      } catch (error: unknown) {
-        const msg = error instanceof Error ? error.message : "Check failed";
-        results = pans.map((pan) => ({ pan, status: "error" as const, error: msg }));
+      const timedOut = (): AllotmentResult[] => {
+        incomplete++;
+        return pans.map((pan) => ({
+          pan,
+          status: "error" as const,
+          error: "Scan ran out of time before this IPO finished",
+        }));
+      };
+      if (deadlineAt !== undefined && Date.now() >= deadlineAt) {
+        // Out of time before this IPO started — don't start new upstream work.
+        results = timedOut();
+      } else {
+        try {
+          const outcome = await beforeDeadline(
+            adapter.checkBulkAllotment(pans, ipo.clientId),
+            deadlineAt
+          );
+          results = outcome === SCAN_TIMED_OUT ? timedOut() : outcome;
+        } catch (error: unknown) {
+          const msg = error instanceof Error ? error.message : "Check failed";
+          results = pans.map((pan) => ({ pan, status: "error" as const, error: msg }));
+        }
       }
       return {
         ipoId: ipo.id,
@@ -126,6 +175,7 @@ export async function scanAllotment(request: ScanRequest): Promise<ScanResponse>
     iposWithAllotment: hits.filter((r) => r.summary.allotted > 0).length,
     totalAllotted: hits.reduce((sum, r) => sum + r.summary.allotted, 0),
     errors: perIPO.reduce((sum, r) => sum + r.summary.errors, 0),
+    incomplete,
     checkedAt: new Date().toISOString(),
   };
 }

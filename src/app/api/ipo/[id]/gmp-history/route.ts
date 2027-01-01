@@ -25,7 +25,17 @@ function evictStaleCache() {
 
 export async function GET(_request: Request, { params }: RouteParams) {
   const { id } = await params;
-  const ipo = await findCalendarIPO(id);
+  let ipo;
+  try {
+    ipo = await findCalendarIPO(id);
+  } catch (error) {
+    // Catalogue down (only sample data): answer JSON, not a crash page.
+    console.error(`[gmp-history] catalogue unavailable for ${id}:`, error);
+    return NextResponse.json(
+      { history: [], error: "IPO data is temporarily unavailable." },
+      { status: 503 }
+    );
+  }
   if (!ipo) {
     return NextResponse.json({ history: [] });
   }

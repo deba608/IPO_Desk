@@ -14,8 +14,11 @@ export const maxDuration = 60;
 
 // A full scan fans out across every active IPO — it can legitimately take a
 // while, but the client must always get a JSON answer instead of spinning
-// until the platform kills the function.
-const SCAN_TIMEOUT_MS = 55_000;
+// until the platform kills the function. The scan itself stops at
+// SCAN_BUDGET_MS and returns what finished (slow IPOs, e.g. Bigshare with
+// many PANs, come back as incomplete). SCAN_TIMEOUT_MS is only a backstop.
+const SCAN_BUDGET_MS = 50_000;
+const SCAN_TIMEOUT_MS = 57_000;
 
 class ScanTimeoutError extends Error {
   constructor() {
@@ -86,6 +89,7 @@ export async function POST(request: Request) {
       scanAllotment({
         pans: uniquePANs,
         registrar: validated.data.registrar,
+        deadlineAt: Date.now() + SCAN_BUDGET_MS,
       })
     );
 
