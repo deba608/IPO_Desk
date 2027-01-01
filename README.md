@@ -105,7 +105,7 @@ Captured on the live deployment at [ipo-desk.vercel.app](https://ipo-desk.vercel
 
 ### IPO Detail (`/ipo/[id]`)
 - Key stats (price band, lot size, issue size, min investment), subscription bars (QIB/NII/Retail/Total)
-- GMP analysis + Recharts trend chart, algorithmic **AI research report** (0–100 score, radar chart, verdict)
+- GMP analysis + Recharts trend chart, rule-based **IPO Desk score** from GMP and subscription (0–100, radar chart, verdict)
 - Visual timeline, issue details, `.ics` / Google Calendar export, per-IPO alert settings, deep-link to checker
 
 ### Backtest (`/backtest`)

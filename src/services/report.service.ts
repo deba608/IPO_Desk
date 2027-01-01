@@ -18,6 +18,14 @@ export interface ResearchReport {
   disclaimer: string;
 }
 
+/** "2027-01-07" → "7 Jan 2027" (IST calendar date); unparseable input as given. */
+function formatDay(iso: string): string {
+  const d = new Date(iso + "T00:00:00+05:30");
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+}
+
 // gmpPercent can be missing/NaN when gmp is set but the price band max is 0 —
 // never trust the non-null assertion downstream.
 function safeGmpPercent(ipo: CalendarIPOWithStatus): number | undefined {
@@ -86,7 +94,9 @@ function assessValuation(ipo: CalendarIPOWithStatus): ReportSection {
   const score = rangePercent <= 5 ? 75 : rangePercent <= 10 ? 60 : 45;
 
   const points = [
-    `Price band set at ₹${pb.min}–${pb.max} per share, a ${rangePercent.toFixed(0)}% range.`,
+    pb.min === pb.max
+      ? `Fixed issue price of ₹${pb.max} per share.`
+      : `Price band set at ₹${pb.min}–${pb.max} per share, a ${rangePercent.toFixed(0)}% range.`,
     `Minimum retail investment of ₹${ipo.minInvestment.toLocaleString("en-IN")}.`,
   ];
 
@@ -208,7 +218,7 @@ export function generateReport(ipo: CalendarIPOWithStatus): ResearchReport {
     sections: [
       {
         title: "Business Overview",
-        content: `${ipo.name} is a ${ipo.board === "mainboard" ? "mainboard" : "SME"} IPO with an issue size of ${ipo.issueSizeCr > 0 ? `₹${ipo.issueSizeCr} Cr` : "to be announced"}. The issue will be available for subscription from ${ipo.openDate} to ${ipo.closeDate}${ipo.listingDate ? `, with listing expected on ${ipo.listingDate}` : ""}.`,
+        content: `${ipo.name} is a ${ipo.board === "mainboard" ? "mainboard" : "SME"} IPO with an issue size of ${ipo.issueSizeCr > 0 ? `₹${ipo.issueSizeCr} Cr` : "to be announced"}. The issue will be available for subscription from ${formatDay(ipo.openDate)} to ${formatDay(ipo.closeDate)}${ipo.listingDate ? `, with listing expected on ${formatDay(ipo.listingDate)}` : ""}.`,
         score: undefined,
       },
       ...sections,

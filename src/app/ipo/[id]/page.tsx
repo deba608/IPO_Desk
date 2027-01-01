@@ -43,10 +43,6 @@ import { AlertSettings } from "@/features/ipo-detail/components/AlertSettings";
 import { Header } from "@/components/common/Header";
 import { siteUrl } from "@/lib/siteConfig";
 
-import { CompanyOverview } from "@/features/ipo-detail/components/CompanyOverview";
-import { FinancialsTable } from "@/features/ipo-detail/components/FinancialsTable";
-import { StrengthsRisks } from "@/features/ipo-detail/components/StrengthsRisks";
-import { PeerComparison } from "@/features/ipo-detail/components/PeerComparison";
 import { IpoFaq } from "@/features/ipo-detail/components/IpoFaq";
 
 export const dynamic = "force-dynamic";
@@ -321,26 +317,6 @@ export default async function IPODetailPage({ params }: PageProps) {
         <div className="grid min-w-0 gap-4 lg:grid-cols-3">
           {/* Left column */}
           <div className="min-w-0 space-y-4 lg:col-span-2">
-            {/* Company Overview & Issue Objects */}
-            <SectionCard title="About Company & Issue Objects">
-              <CompanyOverview ipo={ipo} />
-            </SectionCard>
-
-            {/* Financial Performance Highlights */}
-            <SectionCard title="Financial Performance Track Record">
-              <FinancialsTable ipo={ipo} />
-            </SectionCard>
-
-            {/* Strengths & Risks */}
-            <SectionCard title="Investment Moats & Key Risks">
-              <StrengthsRisks ipo={ipo} />
-            </SectionCard>
-
-            {/* Peer Comparison */}
-            <SectionCard title="Peer Valuation Matrix">
-              <PeerComparison ipo={ipo} />
-            </SectionCard>
-
             {/* Subscription Status */}
             {ipo.subscription ? (
               <SectionCard title="Subscription Status" compact>
@@ -384,8 +360,8 @@ export default async function IPODetailPage({ params }: PageProps) {
               </SectionCard>
             )}
 
-            {/* AI Research & Recommendation */}
-            <SectionCard title="AI Research & Recommendation">
+            {/* Rule-based IPO Desk score */}
+            <SectionCard title="IPO Desk Score (rule-based)">
               <ResearchReport ipoId={ipo.id} />
             </SectionCard>
 

@@ -85,7 +85,7 @@ export function ResearchReport({ ipoId }: ResearchReportProps) {
       <div className={`rounded-xl border ${colors.bg} p-4`}>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">AI Research Verdict</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">Rule-based verdict</p>
             <p className={`mt-1 text-lg font-bold ${colors.text}`}>{report.verdictLabel}</p>
           </div>
           <div className="text-right">

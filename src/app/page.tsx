@@ -54,7 +54,7 @@ const webAppSchema = {
     "Bulk PAN Upload via Excel",
     "Live Grey Market Premium (GMP)",
     "IPO Calendar — Upcoming, Open, Listed",
-    "AI Research Reports & Investment Score",
+    "Rule-based IPO Score",
     "IPO Strategy Backtesting Engine",
   ],
   inLanguage: "en-IN",

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "IPO Desk — IPO Allotment Checker & Research Platform",
   "short_name": "IPO Desk",
-  "description": "Check IPO allotment status, live GMP, IPO calendar and AI research reports for Indian investors.",
+  "description": "Check IPO allotment status, live GMP, IPO calendar and strategy backtests for Indian investors.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
