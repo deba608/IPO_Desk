@@ -183,7 +183,7 @@ See [`.env.example`](./.env.example) for the full annotated list.
 
 ## Docker
 
-Production multi-stage image (Node 20-slim) with `standalone` output.
+Production multi-stage image (Node 24-slim) with `standalone` output.
 
 ```bash
 # 1. Copy and fill env (DATABASE_URL + POSTGRES_PASSWORD required)
@@ -230,7 +230,7 @@ docker compose up --build
 | `/api/export` | POST | Results as CSV or XLSX |
 | `/api/alerts` | GET/POST/DELETE | IPO alerts (user session or `x-device-id`) |
 | `/api/alerts/link` | POST | Link anonymous device alerts to a signed-in user |
-| `/api/health` | GET | Health + config flags (auth/mail/allowlist, DB, cron) |
+| `/api/health` | GET | Liveness + deployed commit; config flags (auth/mail/allowlist, DB, cron) only with `CRON_SECRET` Bearer or an admin session |
 | `/api/logs` | GET | Debug event logs (Bearer `CRON_SECRET` or admin cookie) |
 | `/api/auth/[...nextauth]` | GET/POST | Auth.js routes (Google OAuth) |
 | `/api/admin/otp/request` | POST | Request admin email-OTP (allowlisted identities only) |
@@ -532,7 +532,7 @@ POST /api/check { pans: ["ABCDE1234F"], ipoClientId: "bigshare-42" }
 | Target | Notes |
 |---|---|
 | **Vercel (recommended)** | Serverless functions; `maxDuration=60s`; no Python needed. Daily cron via `vercel.json`. |
-| **Docker / VPS** | Multi-stage image; Node 20-slim. Migrations run on boot. Postgres via compose. |
+| **Docker / VPS** | Multi-stage image; Node 24-slim. Migrations run on boot. Postgres via compose. |
 | **Local dev** | `npm run dev`; in-memory fallback; no env vars required for core checker. |
 
 See [plan.md](./plan.md) and [AUTH_PLAN.md](./AUTH_PLAN.md) for deeper design docs.
@@ -552,7 +552,7 @@ See [plan.md](./plan.md) and [AUTH_PLAN.md](./AUTH_PLAN.md) for deeper design do
 | **Admin OTP** | 6-digit codes, SHA-256 hashed at rest, 10-minute expiry, 5 attempts, 60-second resend cooldown, 5 requests/hour, HMAC-signed 30-minute `ipodesk_admin` cookie. |
 | **Alert ownership** | Anonymous alerts keyed by `x-device-id`; `/api/alerts/link` transfers them to a signed-in user on demand. |
 | **HTTP headers** | `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, HSTS with `preload`, restrictive `Permissions-Policy`, `poweredByHeader: false`. |
-| **Diagnostics** | `/api/health` reports configuration *presence* flags only — never secret values. |
+| **Diagnostics** | `/api/health` is public for liveness and commit only; its configuration *presence* flags (never secret values) need `CRON_SECRET` or an admin session. |
 | **Third parties** | No analytics or ad scripts are bundled. Outbound calls are limited to registrars, calendar providers, Google OAuth, and Resend. |
 
 ---

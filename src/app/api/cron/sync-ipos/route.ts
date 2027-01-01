@@ -17,7 +17,9 @@ import { checkDbAvailability, getPrisma } from "@/services/db.service";
 import { pruneRateLimitBuckets } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// A full sync of every registrar plus the catalogue (and DB writes) can run
+// past 60s; Vercel Functions allow up to 300s.
+export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;

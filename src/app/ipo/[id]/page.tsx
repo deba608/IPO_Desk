@@ -42,7 +42,7 @@ const ResearchReport = nextDynamic(
 );
 import { AlertSettings } from "@/features/ipo-detail/components/AlertSettings";
 import { Header } from "@/components/common/Header";
-import { siteUrl } from "@/lib/siteConfig";
+import { currentYear, siteUrl } from "@/lib/siteConfig";
 
 import { IpoFaq } from "@/features/ipo-detail/components/IpoFaq";
 
@@ -82,7 +82,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       `${ipo.name} IPO subscription status`,
       `${ipo.name} IPO listing date`,
       `${ipo.name} IPO price band`,
-      "India IPO 2026",
+      `India IPO ${currentYear}`,
     ],
     alternates: {
       canonical: canonicalUrl,
@@ -415,7 +415,7 @@ export default async function IPODetailPage({ params }: PageProps) {
 
       <footer className="border-t border-border py-3">
         <div className="container mx-auto px-4 text-center">
-          <p className="text-[11px] text-muted-foreground">© 2026 IPO Desk · GMP and grey-market figures are indicative, not investment advice.</p>
+          <p className="text-[11px] text-muted-foreground">© {currentYear} IPO Desk · GMP and grey-market figures are indicative, not investment advice.</p>
         </div>
       </footer>
     </div>

@@ -15,7 +15,9 @@ export async function getActiveIPOs(forceRefresh = false): Promise<IPOListRespon
   return {
     ipos,
     total: ipos.length,
-    lastUpdated: getLastSyncedAt() ?? new Date().toISOString(),
+    // Null when no registrar has synced yet: "now" would claim fresh data
+    // that may be a stale snapshot or empty.
+    lastUpdated: getLastSyncedAt(),
   };
 }
 

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Node base (Debian slim). No Python: the Bigshare CAPTCHA solver is gone.
-FROM node:20-slim AS base
+FROM node:24-slim AS base
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
