@@ -24,6 +24,7 @@ enum Registrar {
   linkintime
   bigshare
   mufg
+  integratedregistry
   skyline
   purva
   maashitla

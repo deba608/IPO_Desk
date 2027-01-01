@@ -182,7 +182,7 @@ See [`.env.example`](./.env.example) for the full annotated list.
 | Variable | Required? | Description |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | No | Canonical site URL for metadata/sitemap/JSON-LD (defaults to `https://ipo-desk.vercel.app`) |
-| `IPOGURU_API_KEY` | No | Enables IPO Guru as live calendar source (15 req/min, 300/day; cached 5 min) |
+| `IPOGURU_API_KEY` | No | Enables IPO Guru API v3 as live calendar source (Free: 300 calls/month, 5/min; cached 8 h). Requires the "IPO Data By IPO Guru" attribution link |
 | `CRON_SECRET` | No | Bearer secret for `/api/cron/sync-ipos`, `/api/logs`, `/api/admin/sync` |
 | `DATABASE_URL` | No | Postgres connection string; without it the app uses in-memory fallback |
 | `OCR_SPACE_API_KEY` | No | Legacy: quota for the standalone `/api/bigshare/captcha` endpoint (25k/mo free; else shared demo key). The check flow no longer solves CAPTCHAs. |
@@ -282,7 +282,7 @@ Tried in priority order; first to return data wins. If all live sources fail, cu
 
 | Provider | API key | Data |
 |---|---|---|
-| **IPO Guru** | Required (`IPOGURU_API_KEY`) | Full IPO data + GMP + subscription |
+| **IPO Guru** | Required (`IPOGURU_API_KEY`) | IPO dates, price, listing and subscription (API v3, no GMP; GMP merged from InvestorGain) |
 | **InvestorGain** | None | GMP, dates, price band, lot size, category |
 | **NSE India** | None | Official NSE/BSE issue data (no GMP) |
 | **Seed** (fallback) | None | Curated IPOs with dynamic dates |

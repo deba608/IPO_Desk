@@ -300,9 +300,8 @@ export default async function UpcomingIpoPage() {
               </div>
               {ipoGuruCredit && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Data by{" "}
                   <a href="https://www.ipoguru.in" target="_blank" rel="noopener" className="underline">
-                    IPO Guru
+                    IPO Data By IPO Guru
                   </a>
                 </p>
               )}

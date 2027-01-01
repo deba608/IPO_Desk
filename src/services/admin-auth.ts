@@ -156,6 +156,79 @@ async function clearChallenge(key: string): Promise<void> {
   }
 }
 
+/**
+ * Challenge key. Always derived from the NORMALIZED identifier so case or
+ * formatting variants of one address share a single challenge — otherwise
+ * each variant got its own cooldown, hourly cap and attempt budget.
+ */
+function challengeKey(identifier: string, kind: IdentifierKind): string {
+  return sha256Hex(`${kind}:${normalizeIdentifier(identifier, kind)}`);
+}
+
+/**
+ * Atomically spend one verify attempt. Returns the challenge when an attempt
+ * was available (not expired, under OTP_MAX_ATTEMPTS), else null.
+ *
+ * The increment happens BEFORE the code is compared, in one conditional
+ * statement: parallel wrong guesses can no longer all read the same count
+ * and each get a "free" try.
+ */
+async function consumeAttempt(key: string, now: number): Promise<Challenge | null> {
+  if (checkDbAvailability()) {
+    try {
+      const prisma = await getPrisma();
+      const spent = await prisma.adminOtpChallenge.updateMany({
+        where: {
+          identifierHash: key,
+          attempts: { lt: OTP_MAX_ATTEMPTS },
+          expiresAt: { gt: new Date(now) },
+        },
+        data: { attempts: { increment: 1 } },
+      });
+      if (spent.count === 0) return null;
+      const row = await prisma.adminOtpChallenge.findUnique({
+        where: { identifierHash: key },
+      });
+      if (!row) return null;
+      return {
+        codeHash: row.codeHash,
+        attempts: row.attempts,
+        resendAfter: row.resendAfter.getTime(),
+        expiresAt: row.expiresAt.getTime(),
+        requestedAt: [],
+      };
+    } catch {
+      // Fall through to the in-memory copy (dev / DB outage).
+    }
+  }
+  // Synchronous check-and-increment: no await between read and write, so
+  // concurrent requests on this instance can't interleave.
+  const c = memChallenges.get(key);
+  if (!c || now > c.expiresAt || c.attempts >= OTP_MAX_ATTEMPTS) return null;
+  c.attempts += 1;
+  return { ...c };
+}
+
+/**
+ * Single-use claim after a correct code: only the request that actually
+ * deletes the row wins, so one code can't mint two sessions in parallel.
+ */
+async function claimChallenge(key: string): Promise<boolean> {
+  const inMemory = memChallenges.delete(key);
+  if (checkDbAvailability()) {
+    try {
+      const prisma = await getPrisma();
+      const deleted = await prisma.adminOtpChallenge.deleteMany({
+        where: { identifierHash: key },
+      });
+      return deleted.count > 0;
+    } catch {
+      return inMemory;
+    }
+  }
+  return inMemory;
+}
+
 function randomCode(): string {
   let code = "";
   for (let i = 0; i < OTP_LENGTH; i++) {
@@ -180,7 +253,7 @@ export async function createChallenge(
 ): Promise<OtpRequestResult> {
   if (!signingSecret()) return { ok: false, reason: "unconfigured" };
   const now = Date.now();
-  const key = sha256Hex(`${kind}:${identifier}`);
+  const key = challengeKey(identifier, kind);
   const existing = await readChallenge(key);
 
   if (existing && now < existing.resendAfter) {
@@ -222,37 +295,32 @@ export async function verifyChallenge(
   code: string
 ): Promise<OtpVerifyResult> {
   if (!signingSecret()) return { ok: false, reason: "unconfigured" };
-  const key = sha256Hex(`${kind}:${identifier}`);
-  const existing = await readChallenge(key);
-  // Single generic "invalid" for miss/expired/locked/wrong — no state oracle.
-  if (!existing) {
+  const key = challengeKey(identifier, kind);
+  const now = Date.now();
+  // Spend the attempt first (atomic), then compare. Single generic "invalid"
+  // for miss/expired/locked/wrong — no state oracle.
+  const challenge = await consumeAttempt(key, now);
+  if (!challenge) {
     dummyCompare();
-    return { ok: false, reason: "invalid" };
-  }
-  if (Date.now() > existing.expiresAt) {
-    await clearChallenge(key);
-    return { ok: false, reason: "invalid" };
-  }
-  if (existing.attempts >= OTP_MAX_ATTEMPTS) {
-    await clearChallenge(key);
-    return { ok: false, reason: "invalid" };
-  }
-  const match =
-    existing.codeHash.length === sha256Hex(code).length &&
-    timingSafeEqual(
-      Buffer.from(existing.codeHash),
-      Buffer.from(sha256Hex(code))
-    );
-  if (!match) {
-    existing.attempts += 1;
-    if (existing.attempts >= OTP_MAX_ATTEMPTS) {
+    // Drop dead (expired or locked) challenges; harmless when none exists.
+    const stale = await readChallenge(key);
+    if (stale && (now > stale.expiresAt || stale.attempts >= OTP_MAX_ATTEMPTS)) {
       await clearChallenge(key);
-      return { ok: false, reason: "invalid" };
     }
-    await writeChallenge(key, existing);
     return { ok: false, reason: "invalid" };
   }
-  await clearChallenge(key);
+  const submitted = sha256Hex(code);
+  const match =
+    challenge.codeHash.length === submitted.length &&
+    timingSafeEqual(Buffer.from(challenge.codeHash), Buffer.from(submitted));
+  if (!match) {
+    if (challenge.attempts >= OTP_MAX_ATTEMPTS) await clearChallenge(key);
+    return { ok: false, reason: "invalid" };
+  }
+  if (!(await claimChallenge(key))) {
+    // A parallel request already used this code.
+    return { ok: false, reason: "invalid" };
+  }
   return { ok: true };
 }
 

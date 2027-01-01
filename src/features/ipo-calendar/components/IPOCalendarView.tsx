@@ -745,7 +745,17 @@ export function IPOCalendarView() {
             Showing {visible.length} of {data.total}
           </p>
           <p className="text-[11px] text-muted-foreground/70">
-            {data.dataSource === "live" ? (
+            {data.dataSource === "live" && data.credit?.name === "IPO Guru" ? (
+              // Wording and link required by the IPO Guru API terms.
+              <a
+                href="https://www.ipoguru.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-dotted underline-offset-2 hover:text-foreground"
+              >
+                IPO Data By IPO Guru
+              </a>
+            ) : data.dataSource === "live" ? (
               <>
                 Data by{" "}
                 {data.credit?.url ? (
